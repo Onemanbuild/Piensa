@@ -1,0 +1,19 @@
+## .NET / Visual Studio / Build outputs
+bin/
+obj/
+out/
+dist/
+artifacts/
+*.user
+*.suo
+*.cache
+.vs/
+.vscode/
+TestResults/
+*.trx
+*.coverage
+
+## OS / Misc
+Thumbs.db
+Desktop.ini
+*.log
