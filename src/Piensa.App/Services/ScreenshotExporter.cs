@@ -1,0 +1,114 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using Piensa.App.UI;
+using Piensa.Core.Models;
+using Piensa.Core.Services;
+
+namespace Piensa.App.Services;
+
+/// <summary>
+/// Off-screen screenshot renderer invoked via `--capture-screenshots &lt;dir&gt;` for visual QA and README assets.
+/// </summary>
+internal static class ScreenshotExporter
+{
+    public static void CaptureAll(string outputDir)
+    {
+        Directory.CreateDirectory(outputDir);
+
+        var layouts = new List<KeyboardLayoutInfo>
+        {
+            LayoutCatalog.FromHkl((nint)0x04090409), // EN
+            LayoutCatalog.FromHkl((nint)0x04540454), // LA
+            LayoutCatalog.FromHkl((nint)0x041E041E), // TH
+            LayoutCatalog.FromHkl((nint)0x08040804)  // ZH
+        };
+
+        var hudSnapshot = new HudSnapshot(layouts, HighlightIndex: 1, IsVisible: true);
+
+        // Dark HUD & Settings
+        PiensaCoordinator.ApplyThemeDictionary(isDark: true);
+        RenderHud(hudSnapshot, Path.Combine(outputDir, "hud-dark.png"));
+        RenderSettings(layouts, UiLanguage.En, isDark: true, Path.Combine(outputDir, "settings-dark.png"));
+        RenderSettings(layouts, UiLanguage.Lo, isDark: true, Path.Combine(outputDir, "settings-lao-dark.png"));
+
+        // Light HUD & Settings
+        PiensaCoordinator.ApplyThemeDictionary(isDark: false);
+        RenderHud(hudSnapshot, Path.Combine(outputDir, "hud-light.png"));
+        RenderSettings(layouts, UiLanguage.Th, isDark: false, Path.Combine(outputDir, "settings-thai-light.png"));
+    }
+
+    private static void RenderHud(HudSnapshot snapshot, string filePath)
+    {
+        var hud = new HudWindow
+        {
+            Left = -10000,
+            Top = -10000
+        };
+        hud.PrepareForScreenshotCapture(snapshot);
+        hud.Show();
+        hud.UpdateLayout();
+        SaveVisualToPng(hud.RootContainer, filePath);
+        hud.Close();
+    }
+
+    private static void RenderSettings(
+        IReadOnlyList<KeyboardLayoutInfo> layouts,
+        UiLanguage uiLanguage,
+        bool isDark,
+        string filePath)
+    {
+        var loc = new LocalizationService(uiLanguage);
+        var settings = new AppSettings
+        {
+            Shortcut = ShortcutBinding.CapsLockPreset,
+            Theme = isDark ? ThemeMode.Dark : ThemeMode.Light,
+            HudSpeed = HudSpeed.Normal,
+            UiLanguage = uiLanguage,
+            StartWithWindows = true,
+            ShowOnExternalSwitch = true
+        };
+
+        var win = new SettingsWindow(loc)
+        {
+            Left = -10000,
+            Top = -10000
+        };
+        win.UpdateThemeVisuals(isDark);
+        win.BindState(settings, layouts, new HashSet<string>(), isPaused: false, hasHotkeyConflict: false);
+        win.Show();
+        win.UpdateLayout();
+        SaveVisualToPng((FrameworkElement)win.Content, filePath, win.Background);
+        win.ForceClose();
+    }
+
+    private static void SaveVisualToPng(FrameworkElement element, string filePath, System.Windows.Media.Brush? backdrop = null)
+    {
+        element.Measure(new System.Windows.Size(double.PositiveInfinity, double.PositiveInfinity));
+        double width = Math.Ceiling(element.ActualWidth > 0 ? element.ActualWidth : element.DesiredSize.Width);
+        double height = Math.Ceiling(element.ActualHeight > 0 ? element.ActualHeight : element.DesiredSize.Height);
+
+        const double dpi = 144.0; // crisp 1.5x HiDPI render
+        const double scale = dpi / 96.0;
+        int pixelW = Math.Max(1, (int)Math.Ceiling(width * scale));
+        int pixelH = Math.Max(1, (int)Math.Ceiling(height * scale));
+
+        var rtb = new RenderTargetBitmap(pixelW, pixelH, dpi, dpi, PixelFormats.Pbgra32);
+        var dv = new DrawingVisual();
+        using (var ctx = dv.RenderOpen())
+        {
+            if (backdrop is not null)
+            {
+                ctx.DrawRectangle(backdrop, null, new Rect(0, 0, width, height));
+            }
+            ctx.DrawRectangle(new VisualBrush(element), null, new Rect(0, 0, width, height));
+        }
+        rtb.Render(dv);
+
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(rtb));
+        using var fs = File.Create(filePath);
+        encoder.Save(fs);
+    }
+}
