@@ -1,8 +1,10 @@
+using System.Windows.Media;
 using System.Windows.Threading;
 using Piensa.App.Interop;
 using Piensa.App.UI;
 using Piensa.Core.Models;
 using Piensa.Core.Services;
+using Color = System.Windows.Media.Color;
 
 namespace Piensa.App.Services;
 
@@ -48,7 +50,7 @@ internal sealed class PiensaCoordinator : IDisposable
     public void Start(bool showSettingsOnStart)
     {
         _themeService.SetMode(_settings.Theme);
-        ApplyThemeDictionary(_themeService.IsDarkActive);
+        ApplyThemeAndAccent(_themeService.IsDarkActive, _settings.Accent, _themeService.AccentColor);
 
         SyncLayoutsFromWindows();
         _hook.UpdateBinding(_settings.Shortcut, _settings.CapsLockHoldMs);
@@ -63,12 +65,13 @@ internal sealed class PiensaCoordinator : IDisposable
         }
     }
 
-    public void ShowSettings()
+    public void ShowSettings(bool openAboutTab = false)
     {
         _dispatcher.Invoke(() =>
         {
             SyncLayoutsFromWindows();
             RefreshSettingsAndTray();
+            _settingsWindow.SwitchTab(openAboutTab);
             if (!_settingsWindow.IsVisible)
             {
                 _settingsWindow.Show();
@@ -83,11 +86,11 @@ internal sealed class PiensaCoordinator : IDisposable
 
     private void WireEvents()
     {
-        _themeService.ThemeChanged += (isDark, _) =>
+        _themeService.ThemeChanged += (isDark, sysAccent) =>
         {
             _dispatcher.Invoke(() =>
             {
-                ApplyThemeDictionary(isDark);
+                ApplyThemeAndAccent(isDark, _settings.Accent, sysAccent);
                 _settingsWindow.UpdateThemeVisuals(isDark);
             });
         };
@@ -104,7 +107,8 @@ internal sealed class PiensaCoordinator : IDisposable
 
         _layoutProvider.ExternalLayoutChanged += OnExternalLayoutChanged;
 
-        _tray.OpenSettingsRequested += ShowSettings;
+        _tray.OpenSettingsRequested += () => ShowSettings(openAboutTab: false);
+        _tray.OpenAboutRequested += () => ShowSettings(openAboutTab: true);
         _tray.PreviewHudRequested += TriggerPreviewHud;
         _tray.TogglePauseRequested += TogglePause;
         _tray.QuitRequested += () => _dispatcher.Invoke(() => System.Windows.Application.Current.Shutdown());
@@ -121,6 +125,12 @@ internal sealed class PiensaCoordinator : IDisposable
         {
             _settings.Theme = mode;
             _themeService.SetMode(mode);
+            SaveAndRefresh();
+        };
+        _settingsWindow.AccentPresetChanged += accent =>
+        {
+            _settings.Accent = accent;
+            ApplyThemeAndAccent(_themeService.IsDarkActive, accent, _themeService.AccentColor);
             SaveAndRefresh();
         };
         _settingsWindow.HudSpeedChanged += speed =>
@@ -231,6 +241,7 @@ internal sealed class PiensaCoordinator : IDisposable
         int count = Math.Max(1, _engine.EnabledLayouts.Count);
         _previewIndex = (_previewIndex + 1) % count;
         var snapshot = _engine.CreatePreviewSnapshot(_previewIndex);
+        _settingsWindow.SetPreviewHighlight(_previewIndex);
         _hudWindow.ShowSnapshot(snapshot, _settings.GetHudDurationMs(), keepOpenForHold: false);
     }
 
@@ -311,7 +322,7 @@ internal sealed class PiensaCoordinator : IDisposable
         _tray.UpdateState(_isPaused, activeBadge);
     }
 
-    internal static void ApplyThemeDictionary(bool isDark)
+    internal static void ApplyThemeAndAccent(bool isDark, AccentPreset preset, Color systemAccent)
     {
         var resources = System.Windows.Application.Current.Resources;
         string targetSource = isDark ? "UI/Theme/DarkTheme.xaml" : "UI/Theme/LightTheme.xaml";
@@ -330,6 +341,33 @@ internal sealed class PiensaCoordinator : IDisposable
         {
             Source = new Uri(targetSource, UriKind.Relative)
         });
+
+        var (primary, secondary, hover) = ResolveAccentPalette(isDark, preset, systemAccent);
+        resources["AccentBrush"] = new SolidColorBrush(primary);
+        resources["AccentSecondaryBrush"] = new SolidColorBrush(secondary);
+        resources["AccentHoverBrush"] = new SolidColorBrush(hover);
+        resources["AccentTintBrush"] = new SolidColorBrush(Color.FromArgb((byte)(isDark ? 38 : 24), primary.R, primary.G, primary.B));
+        resources["HudTileSelectedGradient"] = new LinearGradientBrush(primary, secondary, new System.Windows.Point(0, 0), new System.Windows.Point(1, 1));
+    }
+
+    private static (Color Primary, Color Secondary, Color Hover) ResolveAccentPalette(bool isDark, AccentPreset preset, Color systemAccent)
+    {
+        return preset switch
+        {
+            AccentPreset.Indigo => isDark
+                ? (Color.FromRgb(0x81, 0x8C, 0xF8), Color.FromRgb(0x63, 0x66, 0xF1), Color.FromRgb(0xA5, 0xB4, 0xFC))
+                : (Color.FromRgb(0x4F, 0x46, 0xE5), Color.FromRgb(0x7C, 0x3A, 0xED), Color.FromRgb(0x43, 0x38, 0xCA)),
+            AccentPreset.Emerald => isDark
+                ? (Color.FromRgb(0x10, 0xB9, 0x81), Color.FromRgb(0x06, 0xB6, 0xD4), Color.FromRgb(0x34, 0xD3, 0x99))
+                : (Color.FromRgb(0x05, 0x96, 0x69), Color.FromRgb(0x0D, 0x94, 0x88), Color.FromRgb(0x04, 0x78, 0x57)),
+            AccentPreset.Rose => isDark
+                ? (Color.FromRgb(0xF4, 0x3F, 0x5E), Color.FromRgb(0xEC, 0x48, 0x99), Color.FromRgb(0xFB, 0x71, 0x85))
+                : (Color.FromRgb(0xE1, 0x1D, 0x48), Color.FromRgb(0xDB, 0x27, 0x77), Color.FromRgb(0xBE, 0x12, 0x3C)),
+            AccentPreset.System => (systemAccent, systemAccent, systemAccent),
+            _ => isDark
+                ? (Color.FromRgb(0x25, 0x63, 0xEB), Color.FromRgb(0x0E, 0xA5, 0xE9), Color.FromRgb(0x3B, 0x82, 0xF6))
+                : (Color.FromRgb(0x25, 0x63, 0xEB), Color.FromRgb(0x02, 0x84, 0xC7), Color.FromRgb(0x1D, 0x4E, 0xD8))
+        };
     }
 
     public void Dispose()

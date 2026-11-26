@@ -5,6 +5,7 @@ using System.Windows.Media.Imaging;
 using Piensa.App.UI;
 using Piensa.Core.Models;
 using Piensa.Core.Services;
+using Color = System.Windows.Media.Color;
 
 namespace Piensa.App.Services;
 
@@ -26,17 +27,19 @@ internal static class ScreenshotExporter
         };
 
         var hudSnapshot = new HudSnapshot(layouts, HighlightIndex: 1, IsVisible: true);
+        var defaultCobalt = Color.FromRgb(0x25, 0x63, 0xEB);
 
-        // Dark HUD & Settings
-        PiensaCoordinator.ApplyThemeDictionary(isDark: true);
+        // Dark HUD, Settings & About
+        PiensaCoordinator.ApplyThemeAndAccent(isDark: true, AccentPreset.Cobalt, defaultCobalt);
         RenderHud(hudSnapshot, Path.Combine(outputDir, "hud-dark.png"));
-        RenderSettings(layouts, UiLanguage.En, isDark: true, Path.Combine(outputDir, "settings-dark.png"));
-        RenderSettings(layouts, UiLanguage.Lo, isDark: true, Path.Combine(outputDir, "settings-lao-dark.png"));
+        RenderSettings(layouts, UiLanguage.En, isDark: true, AccentPreset.Cobalt, showAbout: false, Path.Combine(outputDir, "settings-dark.png"));
+        RenderSettings(layouts, UiLanguage.Lo, isDark: true, AccentPreset.Cobalt, showAbout: false, Path.Combine(outputDir, "settings-lao-dark.png"));
+        RenderSettings(layouts, UiLanguage.En, isDark: true, AccentPreset.Cobalt, showAbout: true, Path.Combine(outputDir, "about-dark.png"));
 
-        // Light HUD & Settings
-        PiensaCoordinator.ApplyThemeDictionary(isDark: false);
+        // Light HUD & Thai Settings
+        PiensaCoordinator.ApplyThemeAndAccent(isDark: false, AccentPreset.Cobalt, defaultCobalt);
         RenderHud(hudSnapshot, Path.Combine(outputDir, "hud-light.png"));
-        RenderSettings(layouts, UiLanguage.Th, isDark: false, Path.Combine(outputDir, "settings-thai-light.png"));
+        RenderSettings(layouts, UiLanguage.Th, isDark: false, AccentPreset.Cobalt, showAbout: false, Path.Combine(outputDir, "settings-thai-light.png"));
     }
 
     private static void RenderHud(HudSnapshot snapshot, string filePath)
@@ -57,6 +60,8 @@ internal static class ScreenshotExporter
         IReadOnlyList<KeyboardLayoutInfo> layouts,
         UiLanguage uiLanguage,
         bool isDark,
+        AccentPreset accent,
+        bool showAbout,
         string filePath)
     {
         var loc = new LocalizationService(uiLanguage);
@@ -64,6 +69,7 @@ internal static class ScreenshotExporter
         {
             Shortcut = ShortcutBinding.CapsLockPreset,
             Theme = isDark ? ThemeMode.Dark : ThemeMode.Light,
+            Accent = accent,
             HudSpeed = HudSpeed.Normal,
             UiLanguage = uiLanguage,
             StartWithWindows = true,
@@ -77,6 +83,8 @@ internal static class ScreenshotExporter
         };
         win.UpdateThemeVisuals(isDark);
         win.BindState(settings, layouts, new HashSet<string>(), isPaused: false, hasHotkeyConflict: false);
+        win.SetPreviewHighlight(1);
+        win.SwitchTab(showAbout);
         win.Show();
         win.UpdateLayout();
         SaveVisualToPng((FrameworkElement)win.Content, filePath, win.Background);
@@ -89,7 +97,7 @@ internal static class ScreenshotExporter
         double width = Math.Ceiling(element.ActualWidth > 0 ? element.ActualWidth : element.DesiredSize.Width);
         double height = Math.Ceiling(element.ActualHeight > 0 ? element.ActualHeight : element.DesiredSize.Height);
 
-        const double dpi = 144.0; // crisp 1.5x HiDPI render
+        const double dpi = 144.0;
         const double scale = dpi / 96.0;
         int pixelW = Math.Max(1, (int)Math.Ceiling(width * scale));
         int pixelH = Math.Max(1, (int)Math.Ceiling(height * scale));

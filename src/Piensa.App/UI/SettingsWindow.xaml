@@ -1,9 +1,11 @@
 <Window x:Class="Piensa.App.UI.SettingsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Piensa.App.UI.Controls"
         Title="Piensa"
-        Width="584"
-        MinWidth="540"
+        Width="636"
+        MinWidth="600"
+        WindowStyle="None"
         SizeToContent="Height"
         ResizeMode="CanMinimize"
         WindowStartupLocation="CenterScreen"
@@ -11,389 +13,689 @@
         Foreground="{DynamicResource PrimaryTextBrush}"
         FontFamily="{StaticResource PiensaFontFamily}"
         UseLayoutRounding="True"
-        SnapsToDevicePixels="True">
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="22,20,22,20">
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="54"
+                      CornerRadius="12"
+                      GlassFrameThickness="0"
+                      ResizeBorderThickness="0"/>
+    </WindowChrome.WindowChrome>
 
-            <!-- Identity Header -->
-            <Grid Margin="0,0,0,18">
+    <Border BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="54"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Custom Integrated Studio Titlebar -->
+            <Grid Grid.Row="0" Background="{DynamicResource TitleBarBackgroundBrush}" Margin="18,0,12,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0"
-                        Width="42"
-                        Height="42"
-                        CornerRadius="12"
-                        Background="{DynamicResource AccentBrush}"
-                        Margin="0,0,12,0">
-                    <TextBlock Text="P"
-                               FontSize="21"
+                <!-- Brand Identity -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <controls:PiensaLogoMark Width="28" Height="28" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="AppTitleText"
+                               Text="Piensa"
+                               FontSize="16"
                                FontWeight="Bold"
-                               Foreground="{DynamicResource AccentForegroundBrush}"
-                               HorizontalAlignment="Center"
-                               VerticalAlignment="Center"/>
-                </Border>
-
-                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock x:Name="AppTitleText"
-                                   Text="Piensa"
-                                   FontSize="20"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+                    <Border Background="{DynamicResource SubtleSurfaceBrush}"
+                            CornerRadius="6"
+                            Padding="7,2"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Center">
+                        <TextBlock x:Name="VersionBadgeText"
+                                   Text="v1.0.0"
+                                   FontSize="11"
                                    FontWeight="SemiBold"
-                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
-                        <Border Background="{DynamicResource SubtleSurfaceBrush}"
-                                CornerRadius="6"
-                                Padding="7,2"
-                                Margin="8,0,0,0"
-                                VerticalAlignment="Center">
-                            <TextBlock x:Name="VersionBadgeText"
-                                       Text="v1.0"
+                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                    </Border>
+                    <Border x:Name="ActiveStatusPill"
+                            Background="{DynamicResource SuccessTintBrush}"
+                            CornerRadius="6"
+                            Padding="8,2"
+                            Margin="6,0,0,0"
+                            VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse x:Name="ActiveStatusDot"
+                                     Width="6"
+                                     Height="6"
+                                     Margin="0,0,5,0"
+                                     Fill="{DynamicResource SuccessTextBrush}"/>
+                            <TextBlock x:Name="ActiveStatusText"
+                                       Text="Active"
                                        FontSize="11"
                                        FontWeight="SemiBold"
-                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
-                        </Border>
-                        <Border x:Name="ActiveStatusPill"
-                                Background="{DynamicResource SuccessTintBrush}"
-                                CornerRadius="6"
-                                Padding="8,2"
-                                Margin="6,0,0,0"
-                                VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <Ellipse x:Name="ActiveStatusDot"
-                                         Width="6"
-                                         Height="6"
-                                         Margin="0,0,5,0"
-                                         Fill="{DynamicResource SuccessTextBrush}"/>
-                                <TextBlock x:Name="ActiveStatusText"
-                                           Text="Active"
-                                           FontSize="11"
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource SuccessTextBrush}"/>
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
+                                       Foreground="{DynamicResource SuccessTextBrush}"/>
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
 
-                <Button x:Name="PreviewHudButton"
-                        Grid.Column="2"
-                        Style="{StaticResource PrimaryPillButtonStyle}"
+                <!-- Center Segmented Navigation Tabs -->
+                <Border Grid.Column="1"
+                        Background="{DynamicResource SubtleSurfaceBrush}"
+                        CornerRadius="10"
+                        Padding="3"
+                        HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        Click="OnPreviewHudClick">
+                        WindowChrome.IsHitTestVisibleInChrome="True">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="▶" FontSize="10" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock x:Name="PreviewHudButtonText" Text="Preview HUD" VerticalAlignment="Center"/>
+                        <RadioButton x:Name="TabSettingsRadio"
+                                     GroupName="MainNavTabs"
+                                     Style="{StaticResource SegmentedButtonStyle}"
+                                     IsChecked="True"
+                                     Content="Settings"
+                                     Click="OnTabSettingsClick"/>
+                        <RadioButton x:Name="TabAboutRadio"
+                                     GroupName="MainNavTabs"
+                                     Style="{StaticResource SegmentedButtonStyle}"
+                                     Content="About"
+                                     Click="OnTabAboutClick"/>
                     </StackPanel>
-                </Button>
+                </Border>
+
+                <!-- Window Chrome Controls -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+                    <Button Style="{StaticResource ChromeButtonStyle}" Click="OnMinimizeClick" ToolTip="Minimize">
+                        <Path Data="M 0,4 L 10,4" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.3" Width="10" Height="8"/>
+                    </Button>
+                    <Button Style="{StaticResource ChromeCloseButtonStyle}" Click="OnCloseToTrayClick" Margin="2,0,0,0" ToolTip="Close to tray">
+                        <Path Data="M 1,1 L 9,9 M 9,1 L 1,9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" Width="10" Height="10"/>
+                    </Button>
+                </StackPanel>
             </Grid>
 
-            <!-- Card 1: Shortcut -->
-            <Border Style="{StaticResource SettingsCardStyle}">
-                <StackPanel>
-                    <Grid Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <Border Style="{StaticResource CardIconAnchorStyle}">
-                            <TextBlock Text="⌨" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}"/>
-                        </Border>
-                        <TextBlock x:Name="ShortcutSectionText"
-                                   Grid.Column="1"
-                                   Text="Shortcut"
-                                   FontSize="15"
-                                   FontWeight="SemiBold"
-                                   Margin="10,0,0,0"
-                                   VerticalAlignment="Center"/>
-                        <Border x:Name="CapsHoldBadge"
-                                Grid.Column="2"
-                                Background="{DynamicResource SubtleSurfaceBrush}"
-                                CornerRadius="7"
-                                Padding="9,4"
-                                Visibility="Visible">
-                            <TextBlock x:Name="CapsHoldBadgeText"
-                                       Text="Hold 0.35s = CAPS LOCK"
-                                       FontSize="11.5"
-                                       FontWeight="Medium"
-                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
-                        </Border>
-                    </Grid>
+            <!-- Main Content -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Grid Margin="20,4,20,14">
 
-                    <WrapPanel>
-                        <RadioButton x:Name="PresetCapsLock"
-                                     GroupName="ShortcutGroup"
-                                     Style="{StaticResource PresetChipStyle}"
-                                     Content="Caps Lock"
-                                     Click="OnPresetCapsClick"/>
-                        <RadioButton x:Name="PresetGrave"
-                                     GroupName="ShortcutGroup"
-                                     Style="{StaticResource PresetChipStyle}"
-                                     Content="` (Grave)"
-                                     Click="OnPresetGraveClick"/>
-                        <RadioButton x:Name="PresetCtrlSpace"
-                                     GroupName="ShortcutGroup"
-                                     Style="{StaticResource PresetChipStyle}"
-                                     Content="Ctrl + Space"
-                                     Click="OnPresetCtrlSpaceClick"/>
-                        <RadioButton x:Name="PresetAltShift"
-                                     GroupName="ShortcutGroup"
-                                     Style="{StaticResource PresetChipStyle}"
-                                     Content="Alt + Shift"
-                                     Click="OnPresetAltShiftClick"/>
-                        <RadioButton x:Name="PresetCustom"
-                                     GroupName="ShortcutGroup"
-                                     Style="{StaticResource PresetChipStyle}"
-                                     Content="Custom"
-                                     Click="OnCustomShortcutClick"/>
-                    </WrapPanel>
+                    <!-- TAB 1: SETTINGS -->
+                    <StackPanel x:Name="SettingsPanel" Visibility="Visible">
 
-                    <!-- Status / Conflict / Error Chips -->
-                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
-                        <Border x:Name="ConflictBadge"
-                                Background="{DynamicResource WarningTintBrush}"
-                                CornerRadius="7"
-                                Padding="10,4"
-                                Margin="0,0,8,0"
-                                Visibility="Collapsed">
-                            <TextBlock x:Name="ConflictBadgeText"
-                                       Text="⚠ Conflicts with Windows hotkey"
-                                       FontSize="11.5"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource WarningTextBrush}"/>
+                        <!-- Hero Live HUD Stage -->
+                        <Border Background="{DynamicResource StageBackgroundBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="16"
+                                Padding="16,11"
+                                Margin="0,0,0,10">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,9">
+                                    <TextBlock x:Name="LivePreviewLabelText"
+                                               Text="LIVE HUD PREVIEW"
+                                               FontSize="10.5"
+                                               FontWeight="Bold"
+                                               VerticalAlignment="Center"
+                                               Foreground="{DynamicResource MutedTextBrush}"/>
+                                    <Button x:Name="PreviewHudButton"
+                                            Style="{StaticResource PrimaryPillButtonStyle}"
+                                            HorizontalAlignment="Right"
+                                            Click="OnPreviewHudClick">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Path Data="M 0,0 L 7,4.5 L 0,9 Z"
+                                                  Fill="{DynamicResource AccentForegroundBrush}"
+                                                  VerticalAlignment="Center"
+                                                  Margin="0,0,7,0"/>
+                                            <TextBlock x:Name="PreviewHudButtonText" Text="Test Live HUD" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+
+                                <!-- Interactive Miniature HUD Pill -->
+                                <Border HorizontalAlignment="Center"
+                                        Background="{DynamicResource HudBackgroundBrush}"
+                                        BorderBrush="{DynamicResource HudRimBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="20"
+                                        Padding="10,8"
+                                        Margin="0,0,0,2">
+                                    <Border.Effect>
+                                        <DropShadowEffect BlurRadius="22" ShadowDepth="5" Direction="270" Opacity="0.32" Color="{DynamicResource HudShadowColor}"/>
+                                    </Border.Effect>
+                                    <ItemsControl x:Name="LivePreviewTilesList">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Tag="{Binding Index}"
+                                                        Click="OnPreviewTileClick"
+                                                        Cursor="Hand"
+                                                        BorderThickness="0"
+                                                        Background="Transparent"
+                                                        Padding="0">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="MiniTile"
+                                                                    MinWidth="76"
+                                                                    Height="58"
+                                                                    Margin="3,0"
+                                                                    Padding="10,6"
+                                                                    CornerRadius="13"
+                                                                    Background="{DynamicResource HudTileBackgroundBrush}">
+                                                                <Grid>
+                                                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,2">
+                                                                        <TextBlock x:Name="MiniBadge"
+                                                                                   Text="{Binding BadgeCode}"
+                                                                                   FontSize="16.5"
+                                                                                   FontWeight="Bold"
+                                                                                   HorizontalAlignment="Center"
+                                                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                                                        <TextBlock x:Name="MiniNative"
+                                                                                   Text="{Binding NativeName}"
+                                                                                   FontSize="11.5"
+                                                                                   FontWeight="Medium"
+                                                                                   Margin="0,1,0,0"
+                                                                                   HorizontalAlignment="Center"
+                                                                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                                    </StackPanel>
+                                                                    <Border x:Name="MiniBar"
+                                                                            Width="16"
+                                                                            Height="2.6"
+                                                                            CornerRadius="1.3"
+                                                                            Background="#B8FFFFFF"
+                                                                            VerticalAlignment="Bottom"
+                                                                            HorizontalAlignment="Center"
+                                                                            Visibility="Collapsed"/>
+                                                                </Grid>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                    <Setter TargetName="MiniTile" Property="Background" Value="{DynamicResource HudTileSelectedGradient}"/>
+                                                                    <Setter TargetName="MiniBadge" Property="Foreground" Value="{DynamicResource HudTileSelectedTextBrush}"/>
+                                                                    <Setter TargetName="MiniNative" Property="Foreground" Value="{DynamicResource HudTileSelectedSubtextBrush}"/>
+                                                                    <Setter TargetName="MiniBar" Property="Visibility" Value="Visible"/>
+                                                                </DataTrigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                            </StackPanel>
                         </Border>
-                        <Border x:Name="ShortcutErrorBadge"
-                                Background="{DynamicResource DangerTintBrush}"
-                                CornerRadius="7"
-                                Padding="10,4"
-                                Visibility="Collapsed">
-                            <TextBlock x:Name="ShortcutErrorText"
-                                       FontSize="11.5"
-                                       FontWeight="SemiBold"
-                                       Foreground="{DynamicResource DangerTextBrush}"/>
+
+                        <!-- Card 1: Shortcut -->
+                        <Border Style="{StaticResource SettingsCardStyle}">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Style="{StaticResource CardIconAnchorStyle}">
+                                        <Path Data="M 2,4 C 2,2.9 2.9,2 4,2 L 16,2 C 17.1,2 18,2.9 18,4 L 18,12 C 18,13.1 17.1,14 16,14 L 4,14 C 2.9,14 2,13.1 2,12 Z M 5,6 L 7,6 M 9,6 L 11,6 M 13,6 L 15,6 M 6,10 L 14,10"
+                                              Stroke="{DynamicResource AccentBrush}"
+                                              StrokeThickness="1.5"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              Width="20" Height="16"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock x:Name="ShortcutSectionText"
+                                               Grid.Column="1"
+                                               Text="Shortcut"
+                                               FontSize="14.5"
+                                               FontWeight="SemiBold"
+                                               Margin="10,0,0,0"
+                                               VerticalAlignment="Center"/>
+                                    <Border x:Name="CapsHoldBadge"
+                                            Grid.Column="2"
+                                            Background="{DynamicResource SubtleSurfaceBrush}"
+                                            CornerRadius="7"
+                                            Padding="9,4"
+                                            Visibility="Visible">
+                                        <TextBlock x:Name="CapsHoldBadgeText"
+                                                   Text="Hold 0.35s = CAPS LOCK"
+                                                   FontSize="11.5"
+                                                   FontWeight="Medium"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    </Border>
+                                </Grid>
+
+                                <WrapPanel>
+                                    <RadioButton x:Name="PresetCapsLock" GroupName="ShortcutGroup" Style="{StaticResource PresetChipStyle}" Content="Caps Lock" Click="OnPresetCapsClick"/>
+                                    <RadioButton x:Name="PresetGrave" GroupName="ShortcutGroup" Style="{StaticResource PresetChipStyle}" Content="` (Grave)" Click="OnPresetGraveClick"/>
+                                    <RadioButton x:Name="PresetCtrlSpace" GroupName="ShortcutGroup" Style="{StaticResource PresetChipStyle}" Content="Ctrl + Space" Click="OnPresetCtrlSpaceClick"/>
+                                    <RadioButton x:Name="PresetAltShift" GroupName="ShortcutGroup" Style="{StaticResource PresetChipStyle}" Content="Alt + Shift" Click="OnPresetAltShiftClick"/>
+                                    <RadioButton x:Name="PresetCustom" GroupName="ShortcutGroup" Style="{StaticResource PresetChipStyle}" Margin="0" Content="Custom" Click="OnCustomShortcutClick"/>
+                                </WrapPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                    <Border x:Name="ConflictBadge"
+                                            Background="{DynamicResource WarningTintBrush}"
+                                            CornerRadius="7"
+                                            Padding="10,4"
+                                            Margin="0,0,8,0"
+                                            Visibility="Collapsed">
+                                        <TextBlock x:Name="ConflictBadgeText"
+                                                   Text="Conflicts with Windows hotkey"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource WarningTextBrush}"/>
+                                    </Border>
+                                    <Border x:Name="ShortcutErrorBadge"
+                                            Background="{DynamicResource DangerTintBrush}"
+                                            CornerRadius="7"
+                                            Padding="10,4"
+                                            Visibility="Collapsed">
+                                        <TextBlock x:Name="ShortcutErrorText"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource DangerTextBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
                         </Border>
-                    </StackPanel>
-                </StackPanel>
-            </Border>
 
-            <!-- Card 2: Languages -->
-            <Border Style="{StaticResource SettingsCardStyle}">
-                <StackPanel>
-                    <Grid Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <Border Style="{StaticResource CardIconAnchorStyle}">
-                            <TextBlock Text="🌐" FontSize="13.5" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}"/>
-                        </Border>
-                        <TextBlock x:Name="LanguagesSectionText"
-                                   Grid.Column="1"
-                                   Text="Languages"
-                                   FontSize="15"
-                                   FontWeight="SemiBold"
-                                   Margin="10,0,0,0"
-                                   VerticalAlignment="Center"/>
-                        <StackPanel Grid.Column="2" Orientation="Horizontal">
-                            <Border Background="{DynamicResource SubtleSurfaceBrush}"
-                                    CornerRadius="7"
-                                    Padding="8,4"
-                                    Margin="0,0,6,0">
-                                <TextBlock x:Name="MinTwoNoteText"
-                                           Text="Keep 2+ enabled"
-                                           FontSize="11"
-                                           Foreground="{DynamicResource MutedTextBrush}"/>
-                            </Border>
-                            <Border Background="{DynamicResource AccentTintBrush}"
-                                    CornerRadius="7"
-                                    Padding="9,4">
-                                <TextBlock x:Name="DetectedCountText"
-                                           Text="4 detected"
-                                           FontSize="11.5"
-                                           FontWeight="SemiBold"
-                                           Foreground="{DynamicResource AccentBrush}"/>
-                            </Border>
-                        </StackPanel>
-                    </Grid>
-
-                    <ItemsControl x:Name="LanguagesItemsControl">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <UniformGrid Columns="2"/>
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="{DynamicResource SubtleSurfaceBrush}"
-                                        CornerRadius="12"
-                                        Padding="12,10"
-                                        Margin="4">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
-
-                                        <Border Grid.Column="0"
-                                                MinWidth="34"
-                                                Height="28"
-                                                CornerRadius="8"
-                                                Padding="6,0"
-                                                Background="{DynamicResource CardBackgroundBrush}"
-                                                BorderBrush="{DynamicResource CardBorderBrush}"
-                                                BorderThickness="1"
-                                                Margin="0,0,10,0">
-                                            <TextBlock Text="{Binding BadgeCode}"
-                                                       FontSize="12"
-                                                       FontWeight="Bold"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"
+                        <!-- Card 2: Languages -->
+                        <Border Style="{StaticResource SettingsCardStyle}">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Style="{StaticResource CardIconAnchorStyle}">
+                                        <Path Data="M 9,2 A 7,7 0 1 1 8.99,2 Z M 2,9 L 16,9 M 9,2 C 11.2,4.5 11.2,13.5 9,16 M 9,2 C 6.8,4.5 6.8,13.5 9,16"
+                                              Stroke="{DynamicResource AccentBrush}"
+                                              StrokeThickness="1.4"
+                                              Width="18" Height="18"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock x:Name="LanguagesSectionText"
+                                               Grid.Column="1"
+                                               Text="Languages"
+                                               FontSize="14.5"
+                                               FontWeight="SemiBold"
+                                               Margin="10,0,0,0"
+                                               VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                        <Border Background="{DynamicResource SubtleSurfaceBrush}"
+                                                CornerRadius="7"
+                                                Padding="8,4"
+                                                Margin="0,0,6,0">
+                                            <TextBlock x:Name="MinTwoNoteText"
+                                                       Text="Keep 2+ enabled"
+                                                       FontSize="11"
+                                                       Foreground="{DynamicResource MutedTextBrush}"/>
+                                        </Border>
+                                        <Border Background="{DynamicResource AccentTintBrush}"
+                                                CornerRadius="7"
+                                                Padding="9,4">
+                                            <TextBlock x:Name="DetectedCountText"
+                                                       Text="4 detected"
+                                                       FontSize="11.5"
+                                                       FontWeight="SemiBold"
                                                        Foreground="{DynamicResource AccentBrush}"/>
                                         </Border>
+                                    </StackPanel>
+                                </Grid>
 
-                                        <TextBlock Grid.Column="1"
-                                                   Text="{Binding NativeName}"
-                                                   FontSize="13.5"
-                                                   FontWeight="Medium"
-                                                   VerticalAlignment="Center"
-                                                   TextTrimming="CharacterEllipsis"
-                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <ItemsControl x:Name="LanguagesItemsControl">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="2"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Background="{DynamicResource SubtleSurfaceBrush}"
+                                                    CornerRadius="12"
+                                                    Padding="12,9"
+                                                    Margin="4">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
 
-                                        <CheckBox Grid.Column="2"
-                                                  Style="{StaticResource FluentToggleStyle}"
-                                                  IsChecked="{Binding IsEnabled, Mode=OneWay}"
-                                                  IsEnabled="{Binding CanToggle}"
-                                                  Tag="{Binding Id}"
-                                                  Click="OnLayoutToggleClick"/>
-                                    </Grid>
+                                                    <Border Grid.Column="0"
+                                                            MinWidth="34"
+                                                            Height="28"
+                                                            CornerRadius="8"
+                                                            Padding="6,0"
+                                                            Background="{DynamicResource CardBackgroundBrush}"
+                                                            BorderBrush="{DynamicResource CardBorderBrush}"
+                                                            BorderThickness="1"
+                                                            Margin="0,0,10,0">
+                                                        <TextBlock Text="{Binding BadgeCode}"
+                                                                   FontSize="12"
+                                                                   FontWeight="Bold"
+                                                                   HorizontalAlignment="Center"
+                                                                   VerticalAlignment="Center"
+                                                                   Foreground="{DynamicResource AccentBrush}"/>
+                                                    </Border>
+
+                                                    <TextBlock Grid.Column="1"
+                                                               Text="{Binding NativeName}"
+                                                               FontSize="13.5"
+                                                               FontWeight="Medium"
+                                                               VerticalAlignment="Center"
+                                                               TextTrimming="CharacterEllipsis"
+                                                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+
+                                                    <CheckBox Grid.Column="2"
+                                                              Style="{StaticResource FluentToggleStyle}"
+                                                              IsChecked="{Binding IsEnabled, Mode=OneWay}"
+                                                              IsEnabled="{Binding CanToggle}"
+                                                              Tag="{Binding Id}"
+                                                              Click="OnLayoutToggleClick"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Card 3: Appearance & App -->
+                        <Border Style="{StaticResource SettingsCardStyle}" Margin="0,0,0,10">
+                            <StackPanel>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Style="{StaticResource CardIconAnchorStyle}">
+                                        <Path Data="M 3,5 L 15,5 M 3,10 L 15,10 M 3,15 L 15,15 M 7,3 L 7,7 M 12,8 L 12,12 M 6,13 L 6,17"
+                                              Stroke="{DynamicResource AccentBrush}"
+                                              StrokeThickness="1.5"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              Width="18" Height="18"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock x:Name="AppearanceSectionText"
+                                               Grid.Column="1"
+                                               Text="Appearance &amp; App"
+                                               FontSize="14.5"
+                                               FontWeight="SemiBold"
+                                               Margin="10,0,0,0"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <!-- Theme Row -->
+                                <Grid Margin="0,0,0,9">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="155"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="ThemeLabelText" Text="Theme" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                                    <Border Grid.Column="1" Background="{DynamicResource SubtleSurfaceBrush}" CornerRadius="10" Padding="3" HorizontalAlignment="Right">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="ThemeSystemRadio" GroupName="ThemeGroup" Style="{StaticResource SegmentedButtonStyle}" Content="System" Click="OnThemeSystemClick"/>
+                                            <RadioButton x:Name="ThemeLightRadio" GroupName="ThemeGroup" Style="{StaticResource SegmentedButtonStyle}" Content="Light" Click="OnThemeLightClick"/>
+                                            <RadioButton x:Name="ThemeDarkRadio" GroupName="ThemeGroup" Style="{StaticResource SegmentedButtonStyle}" Content="Dark" Click="OnThemeDarkClick"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <!-- Accent Swatches Row -->
+                                <Grid Margin="0,0,0,9">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="155"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="AccentLabelText" Text="Accent" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                        <RadioButton x:Name="AccentCobaltRadio" GroupName="AccentGroup" Style="{StaticResource AccentSwatchStyle}" Background="#2563EB" ToolTip="Cobalt" Click="OnAccentCobaltClick"/>
+                                        <RadioButton x:Name="AccentIndigoRadio" GroupName="AccentGroup" Style="{StaticResource AccentSwatchStyle}" Background="#6366F1" ToolTip="Indigo" Click="OnAccentIndigoClick"/>
+                                        <RadioButton x:Name="AccentEmeraldRadio" GroupName="AccentGroup" Style="{StaticResource AccentSwatchStyle}" Background="#10B981" ToolTip="Emerald" Click="OnAccentEmeraldClick"/>
+                                        <RadioButton x:Name="AccentRoseRadio" GroupName="AccentGroup" Style="{StaticResource AccentSwatchStyle}" Background="#F43F5E" ToolTip="Rose" Click="OnAccentRoseClick"/>
+                                        <RadioButton x:Name="AccentSystemRadio" GroupName="AccentGroup" Style="{StaticResource AccentSwatchStyle}" Background="#64748B" ToolTip="Windows System Accent" Click="OnAccentSystemClick"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- Speed Row -->
+                                <Grid Margin="0,0,0,9">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="155"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="SpeedLabelText" Text="HUD Speed" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                                    <Border Grid.Column="1" Background="{DynamicResource SubtleSurfaceBrush}" CornerRadius="10" Padding="3" HorizontalAlignment="Right">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="SpeedFastRadio" GroupName="SpeedGroup" Style="{StaticResource SegmentedButtonStyle}" Content="Fast" Click="OnSpeedFastClick"/>
+                                            <RadioButton x:Name="SpeedNormalRadio" GroupName="SpeedGroup" Style="{StaticResource SegmentedButtonStyle}" Content="Normal" Click="OnSpeedNormalClick"/>
+                                            <RadioButton x:Name="SpeedSlowRadio" GroupName="SpeedGroup" Style="{StaticResource SegmentedButtonStyle}" Content="Slow" Click="OnSpeedSlowClick"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <!-- UI Language Row -->
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="155"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="UiLanguageLabelText" Text="UI Language" FontSize="13" Foreground="{DynamicResource SecondaryTextBrush}" VerticalAlignment="Center"/>
+                                    <Border Grid.Column="1" Background="{DynamicResource SubtleSurfaceBrush}" CornerRadius="10" Padding="3" HorizontalAlignment="Right">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton x:Name="UiLaoRadio" GroupName="UiLangGroup" Style="{StaticResource SegmentedButtonStyle}" Content="ລາວ" Click="OnUiLaoClick"/>
+                                            <RadioButton x:Name="UiThaiRadio" GroupName="UiLangGroup" Style="{StaticResource SegmentedButtonStyle}" Content="ไทย" Click="OnUiThaiClick"/>
+                                            <RadioButton x:Name="UiEngRadio" GroupName="UiLangGroup" Style="{StaticResource SegmentedButtonStyle}" Content="English" Click="OnUiEngClick"/>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+
+                                <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,10"/>
+
+                                <!-- System Toggles -->
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="StartWithWindowsText" Text="Start with Windows" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
+                                    <CheckBox x:Name="StartWithWindowsToggle" Grid.Column="1" Style="{StaticResource FluentToggleStyle}" Click="OnStartWithWindowsClick"/>
+                                </Grid>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="ShowExternalSwitchText" Text="Show on Win+Space" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
+                                    <CheckBox x:Name="ShowExternalSwitchToggle" Grid.Column="1" Style="{StaticResource FluentToggleStyle}" Click="OnShowExternalSwitchClick"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Quiet Footer Credit Bar -->
+                        <Grid Margin="4,2,4,0">
+                            <TextBlock x:Name="FooterCreditText"
+                                       Text="Crafted by Nikkydrop · MIT"
+                                       FontSize="11.5"
+                                       VerticalAlignment="Center"
+                                       Foreground="{DynamicResource MutedTextBrush}"/>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="FooterGitHubBtn" Style="{StaticResource GhostLinkButtonStyle}" Content="GitHub ↗" Click="OnOpenGitHubClick"/>
+                                <Button x:Name="FooterAboutBtn" Style="{StaticResource GhostLinkButtonStyle}" Content="About" Margin="4,0,0,0" Click="OnTabAboutClick"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- TAB 2: ABOUT & CREDITS -->
+                    <StackPanel x:Name="AboutPanel" Visibility="Collapsed">
+
+                        <!-- Brand Hero -->
+                        <Border Background="{DynamicResource StageBackgroundBrush}"
+                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="16"
+                                Padding="24,26"
+                                Margin="0,0,0,12">
+                            <StackPanel HorizontalAlignment="Center">
+                                <controls:PiensaLogoMark Width="68" Height="68" HorizontalAlignment="Center" Margin="0,0,0,14"/>
+                                <TextBlock Text="Piensa"
+                                           FontSize="24"
+                                           FontWeight="Bold"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <TextBlock x:Name="AboutTaglineText"
+                                           Text="macOS-style centered language switcher for Windows 11"
+                                           FontSize="13.5"
+                                           Margin="0,4,0,12"
+                                           HorizontalAlignment="Center"
+                                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <Border Background="{DynamicResource AccentTintBrush}" CornerRadius="7" Padding="10,4" Margin="0,0,6,0">
+                                        <TextBlock x:Name="AboutVersionPillText" Text="v1.0.0" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
+                                    </Border>
+                                    <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="7" Padding="10,4">
+                                        <TextBlock Text=".NET 8 · Windows 11" FontSize="11.5" FontWeight="Medium" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    </Border>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Creator & Project Links Card -->
+                        <Border Style="{StaticResource SettingsCardStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0"
+                                        Width="40"
+                                        Height="40"
+                                        CornerRadius="12"
+                                        Background="{DynamicResource HudTileSelectedGradient}"
+                                        Margin="0,0,12,0">
+                                    <TextBlock Text="ND"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               Foreground="#FFFFFF"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
                                 </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-            </Border>
 
-            <!-- Card 3: Appearance & App -->
-            <Border Style="{StaticResource SettingsCardStyle}" Margin="0">
-                <StackPanel>
-                    <Grid Margin="0,0,0,14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Border Style="{StaticResource CardIconAnchorStyle}">
-                            <TextBlock Text="✦" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}"/>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                                    <TextBlock x:Name="AboutCreatorTitleText"
+                                               Text="Nikkydrop"
+                                               FontSize="15"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                    <TextBlock x:Name="AboutCreatorRoleText"
+                                               Text="Creator &amp; Maintainer · Open Source"
+                                               FontSize="12"
+                                               TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button x:Name="AboutGitHubBtn" Style="{StaticResource LinkPillButtonStyle}" Content="GitHub ↗" Click="OnOpenGitHubClick"/>
+                                    <Button x:Name="AboutReleasesBtn" Style="{StaticResource LinkPillButtonStyle}" Content="Releases ↗" Margin="6,0,0,0" Click="OnOpenReleasesClick"/>
+                                    <Button x:Name="AboutIssueBtn" Style="{StaticResource LinkPillButtonStyle}" Content="Report Issue ↗" Margin="6,0,0,0" Click="OnOpenIssuesClick"/>
+                                </StackPanel>
+                            </Grid>
                         </Border>
-                        <TextBlock x:Name="AppearanceSectionText"
-                                   Grid.Column="1"
-                                   Text="Appearance &amp; App"
-                                   FontSize="15"
-                                   FontWeight="SemiBold"
-                                   Margin="10,0,0,0"
-                                   VerticalAlignment="Center"/>
-                    </Grid>
 
-                    <!-- Theme Row -->
-                    <Grid Margin="0,0,0,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="150"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="ThemeLabelText"
-                                   Text="Theme"
-                                   FontSize="13"
-                                   Foreground="{DynamicResource SecondaryTextBrush}"
-                                   VerticalAlignment="Center"/>
-                        <Border Grid.Column="1" Background="{DynamicResource SubtleSurfaceBrush}" CornerRadius="10" Padding="3" HorizontalAlignment="Right">
-                            <StackPanel Orientation="Horizontal">
-                                <RadioButton x:Name="ThemeSystemRadio" GroupName="ThemeGroup" Style="{StaticResource SegmentedButtonStyle}" Content="System" Click="OnThemeSystemClick"/>
-                                <RadioButton x:Name="ThemeLightRadio" GroupName="ThemeGroup" Style="{StaticResource SegmentedButtonStyle}" Content="Light" Click="OnThemeLightClick"/>
-                                <RadioButton x:Name="ThemeDarkRadio" GroupName="ThemeGroup" Style="{StaticResource SegmentedButtonStyle}" Content="Dark" Click="OnThemeDarkClick"/>
+                        <!-- Quick Controls Keycaps -->
+                        <Border Style="{StaticResource SettingsCardStyle}">
+                            <StackPanel>
+                                <TextBlock x:Name="AboutQuickGuideTitleText"
+                                           Text="Controls"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Margin="0,0,0,12"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                <UniformGrid Columns="3">
+                                    <Border Background="{DynamicResource SubtleSurfaceBrush}" CornerRadius="12" Padding="12,11" Margin="0,0,6,0">
+                                        <StackPanel>
+                                            <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="7" Padding="8,3" HorizontalAlignment="Left" Margin="0,0,0,7">
+                                                <TextBlock x:Name="GuideTapKeyText" Text="Tap" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                            </Border>
+                                            <TextBlock x:Name="GuideTapDescText" Text="Switch 2 recent" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{DynamicResource SubtleSurfaceBrush}" CornerRadius="12" Padding="12,11" Margin="3,0">
+                                        <StackPanel>
+                                            <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="7" Padding="8,3" HorizontalAlignment="Left" Margin="0,0,0,7">
+                                                <TextBlock x:Name="GuideHoldKeyText" Text="Repeat / Hold" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                            </Border>
+                                            <TextBlock x:Name="GuideHoldDescText" Text="Pick any language" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Background="{DynamicResource SubtleSurfaceBrush}" CornerRadius="12" Padding="12,11" Margin="6,0,0,0">
+                                        <StackPanel>
+                                            <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="7" Padding="8,3" HorizontalAlignment="Left" Margin="0,0,0,7">
+                                                <TextBlock x:Name="GuideCapsKeyText" Text="Hold Caps" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                            </Border>
+                                            <TextBlock x:Name="GuideCapsDescText" Text="Toggle CAPS LOCK" FontSize="12.5" FontWeight="Medium" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </UniformGrid>
                             </StackPanel>
                         </Border>
-                    </Grid>
 
-                    <!-- Speed Row -->
-                    <Grid Margin="0,0,0,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="150"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="SpeedLabelText"
-                                   Text="HUD Speed"
-                                   FontSize="13"
-                                   Foreground="{DynamicResource SecondaryTextBrush}"
-                                   VerticalAlignment="Center"/>
-                        <Border Grid.Column="1" Background="{DynamicResource SubtleSurfaceBrush}" CornerRadius="10" Padding="3" HorizontalAlignment="Right">
-                            <StackPanel Orientation="Horizontal">
-                                <RadioButton x:Name="SpeedFastRadio" GroupName="SpeedGroup" Style="{StaticResource SegmentedButtonStyle}" Content="Fast" Click="OnSpeedFastClick"/>
-                                <RadioButton x:Name="SpeedNormalRadio" GroupName="SpeedGroup" Style="{StaticResource SegmentedButtonStyle}" Content="Normal" Click="OnSpeedNormalClick"/>
-                                <RadioButton x:Name="SpeedSlowRadio" GroupName="SpeedGroup" Style="{StaticResource SegmentedButtonStyle}" Content="Slow" Click="OnSpeedSlowClick"/>
+                        <!-- Credits & Stack Card -->
+                        <Border Style="{StaticResource SettingsCardStyle}" Margin="0">
+                            <StackPanel>
+                                <TextBlock x:Name="AboutCreditsTitleText"
+                                           Text="Credits &amp; Stack"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           Margin="0,0,0,12"
+                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="CreditLicenseLabelText" Text="License" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    <TextBlock x:Name="CreditLicenseValueText" Grid.Column="1" Text="MIT License © 2026 Nikkydrop" FontSize="12.5" FontWeight="Medium" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                </Grid>
+
+                                <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,8"/>
+
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="CreditFontsLabelText" Text="Typography" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    <TextBlock x:Name="CreditFontsValueText" Grid.Column="1" Text="Plus Jakarta Sans · IBM Plex Sans Thai · Noto Sans Lao" FontSize="12.5" FontWeight="Medium" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                </Grid>
+
+                                <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,8"/>
+
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="120"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock x:Name="CreditRuntimeLabelText" Text="Platform" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    <TextBlock x:Name="CreditRuntimeValueText" Grid.Column="1" Text=".NET 8 · WPF Native Win32" FontSize="12.5" FontWeight="Medium" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                </Grid>
                             </StackPanel>
                         </Border>
-                    </Grid>
+                    </StackPanel>
 
-                    <!-- UI Language Row -->
-                    <Grid Margin="0,0,0,14">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="150"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="UiLanguageLabelText"
-                                   Text="UI Language"
-                                   FontSize="13"
-                                   Foreground="{DynamicResource SecondaryTextBrush}"
-                                   VerticalAlignment="Center"/>
-                        <Border Grid.Column="1" Background="{DynamicResource SubtleSurfaceBrush}" CornerRadius="10" Padding="3" HorizontalAlignment="Right">
-                            <StackPanel Orientation="Horizontal">
-                                <RadioButton x:Name="UiLaoRadio" GroupName="UiLangGroup" Style="{StaticResource SegmentedButtonStyle}" Content="ລາວ" Click="OnUiLaoClick"/>
-                                <RadioButton x:Name="UiThaiRadio" GroupName="UiLangGroup" Style="{StaticResource SegmentedButtonStyle}" Content="ไทย" Click="OnUiThaiClick"/>
-                                <RadioButton x:Name="UiEngRadio" GroupName="UiLangGroup" Style="{StaticResource SegmentedButtonStyle}" Content="English" Click="OnUiEngClick"/>
-                            </StackPanel>
-                        </Border>
-                    </Grid>
-
-                    <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,12"/>
-
-                    <!-- Toggles -->
-                    <Grid Margin="0,0,0,10">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="StartWithWindowsText"
-                                   Text="Start with Windows"
-                                   FontSize="13"
-                                   Foreground="{DynamicResource PrimaryTextBrush}"
-                                   VerticalAlignment="Center"/>
-                        <CheckBox x:Name="StartWithWindowsToggle"
-                                  Grid.Column="1"
-                                  Style="{StaticResource FluentToggleStyle}"
-                                  Click="OnStartWithWindowsClick"/>
-                    </Grid>
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="ShowExternalSwitchText"
-                                   Text="Show on Win+Space"
-                                   FontSize="13"
-                                   Foreground="{DynamicResource PrimaryTextBrush}"
-                                   VerticalAlignment="Center"/>
-                        <CheckBox x:Name="ShowExternalSwitchToggle"
-                                  Grid.Column="1"
-                                  Style="{StaticResource FluentToggleStyle}"
-                                  Click="OnShowExternalSwitchClick"/>
-                    </Grid>
-                </StackPanel>
-            </Border>
-
-        </StackPanel>
-    </ScrollViewer>
+                </Grid>
+            </ScrollViewer>
+        </Grid>
+    </Border>
 </Window>

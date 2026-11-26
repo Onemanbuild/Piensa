@@ -46,6 +46,7 @@ public sealed class SettingsStoreTests : IDisposable
             Shortcut = ShortcutBinding.CtrlSpacePreset,
             DisabledLayoutIds = ["0x08040804"],
             Theme = ThemeMode.Dark,
+            Accent = AccentPreset.Indigo,
             HudSpeed = HudSpeed.Fast,
             UiLanguage = UiLanguage.Lo,
             StartWithWindows = true,
@@ -59,6 +60,7 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(ShortcutPreset.CtrlSpace, loaded.Shortcut.Preset);
         Assert.Equal(["0x08040804"], loaded.DisabledLayoutIds);
         Assert.Equal(ThemeMode.Dark, loaded.Theme);
+        Assert.Equal(AccentPreset.Indigo, loaded.Accent);
         Assert.Equal(HudSpeed.Fast, loaded.HudSpeed);
         Assert.Equal(UiLanguage.Lo, loaded.UiLanguage);
         Assert.True(loaded.StartWithWindows);

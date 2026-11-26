@@ -1,0 +1,63 @@
+<UserControl x:Class="Piensa.App.UI.Controls.PiensaLogoMark"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             UseLayoutRounding="True"
+             SnapsToDevicePixels="True">
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="64" Height="64">
+            <Canvas.Resources>
+                <LinearGradientBrush x:Key="LogoBgGrad" StartPoint="0.1,0.05" EndPoint="0.9,0.95">
+                    <GradientStop Color="#1E3A8A" Offset="0"/>
+                    <GradientStop Color="#2563EB" Offset="0.52"/>
+                    <GradientStop Color="#0EA5E9" Offset="1"/>
+                </LinearGradientBrush>
+                <LinearGradientBrush x:Key="LogoRimGrad" StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#66FFFFFF" Offset="0"/>
+                    <GradientStop Color="#14FFFFFF" Offset="1"/>
+                </LinearGradientBrush>
+                <LinearGradientBrush x:Key="BackTileGrad" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#6EFFFFFF" Offset="0"/>
+                    <GradientStop Color="#38FFFFFF" Offset="1"/>
+                </LinearGradientBrush>
+                <LinearGradientBrush x:Key="FrontTileGrad" StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="#FFFFFF" Offset="0"/>
+                    <GradientStop Color="#EFF6FF" Offset="1"/>
+                </LinearGradientBrush>
+                <LinearGradientBrush x:Key="GlyphGrad" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#1D4ED8" Offset="0"/>
+                    <GradientStop Color="#0284C7" Offset="1"/>
+                </LinearGradientBrush>
+            </Canvas.Resources>
+
+            <!-- Squircle Base -->
+            <Rectangle Width="60" Height="60" Canvas.Left="2" Canvas.Top="2" RadiusX="16" RadiusY="16"
+                       Fill="{StaticResource LogoBgGrad}"
+                       Stroke="{StaticResource LogoRimGrad}"
+                       StrokeThickness="1.4"/>
+
+            <!-- Back Frosted Language Tile (Next Layout) -->
+            <Rectangle Width="27" Height="27" Canvas.Left="26" Canvas.Top="11" RadiusX="8" RadiusY="8"
+                       Fill="{StaticResource BackTileGrad}"
+                       Stroke="#80FFFFFF"
+                       StrokeThickness="1"/>
+            <Rectangle Width="11" Height="2.6" Canvas.Left="34" Canvas.Top="17" RadiusX="1.3" RadiusY="1.3" Fill="#E0FFFFFF"/>
+            <Rectangle Width="7" Height="2.2" Canvas.Left="36" Canvas.Top="22" RadiusX="1.1" RadiusY="1.1" Fill="#88FFFFFF"/>
+
+            <!-- Front Active Keycap Tile -->
+            <Border Width="31" Height="31" Canvas.Left="11" Canvas.Top="21" CornerRadius="9.5"
+                    Background="{StaticResource FrontTileGrad}">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Opacity="0.28" Color="#091534"/>
+                </Border.Effect>
+            </Border>
+
+            <!-- Geometric Piensa Monogram 'P' inside Front Tile -->
+            <Path Canvas.Left="11" Canvas.Top="20"
+                  Fill="{StaticResource GlyphGrad}"
+                  Data="M 10,8 L 17.5,8 C 21.2,8 23.5,10.2 23.5,13.5 C 23.5,16.8 21.2,19 17.5,19 L 13.6,19 L 13.6,23.2 L 10,23.2 Z M 13.6,11.2 L 13.6,15.8 L 17.2,15.8 C 19.1,15.8 20.0,14.9 20.0,13.5 C 20.0,12.1 19.1,11.2 17.2,11.2 Z"/>
+
+            <!-- Signature HUD Active Pill Indicator centered inside Front Tile -->
+            <Border Width="13" Height="3.2" Canvas.Left="20" Canvas.Top="46" CornerRadius="1.6" Background="#38BDF8"/>
+        </Canvas>
+    </Viewbox>
+</UserControl>

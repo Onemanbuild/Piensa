@@ -11,23 +11,25 @@
         ResizeMode="NoResize"
         SizeToContent="WidthAndHeight"
         UseLayoutRounding="True"
-        SnapsToDevicePixels="True">
-    <Grid x:Name="RootContainer" Margin="24" RenderTransformOrigin="0.5,0.5">
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType">
+    <Grid x:Name="RootContainer" Margin="28" RenderTransformOrigin="0.5,0.5">
         <Grid.RenderTransform>
             <ScaleTransform x:Name="HudScale" ScaleX="1" ScaleY="1"/>
         </Grid.RenderTransform>
 
         <Border x:Name="HudPill"
                 Background="{DynamicResource HudBackgroundBrush}"
-                BorderBrush="{DynamicResource HudBorderBrush}"
-                BorderThickness="1"
-                CornerRadius="22"
+                BorderBrush="{DynamicResource HudRimBrush}"
+                BorderThickness="1.2"
+                CornerRadius="24"
                 Padding="12,10">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="28"
-                                  ShadowDepth="6"
+                <DropShadowEffect BlurRadius="32"
+                                  ShadowDepth="8"
                                   Direction="270"
-                                  Opacity="0.45"
+                                  Opacity="0.48"
                                   Color="{DynamicResource HudShadowColor}"/>
             </Border.Effect>
 
@@ -42,35 +44,46 @@
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border x:Name="TileBorder"
-                                    MinWidth="86"
-                                    Height="68"
+                                    MinWidth="92"
+                                    Height="74"
                                     Margin="4,0"
-                                    Padding="14,8"
-                                    CornerRadius="14"
+                                    Padding="14,9,14,8"
+                                    CornerRadius="15"
                                     Background="{DynamicResource HudTileBackgroundBrush}">
-                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                                    <TextBlock x:Name="BadgeText"
-                                               Text="{Binding BadgeCode}"
-                                               FontFamily="{StaticResource PiensaFontFamily}"
-                                               FontSize="20"
-                                               FontWeight="SemiBold"
-                                               HorizontalAlignment="Center"
-                                               Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                    <TextBlock x:Name="NativeText"
-                                               Text="{Binding NativeName}"
-                                               FontFamily="{StaticResource PiensaFontFamily}"
-                                               FontSize="12"
-                                               FontWeight="Medium"
-                                               Margin="0,2,0,0"
-                                               HorizontalAlignment="Center"
-                                               Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                </StackPanel>
+                                <Grid>
+                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,2">
+                                        <TextBlock x:Name="BadgeText"
+                                                   Text="{Binding BadgeCode}"
+                                                   FontFamily="{StaticResource PiensaFontFamily}"
+                                                   FontSize="20.5"
+                                                   FontWeight="Bold"
+                                                   HorizontalAlignment="Center"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <TextBlock x:Name="NativeText"
+                                                   Text="{Binding NativeName}"
+                                                   FontFamily="{StaticResource PiensaFontFamily}"
+                                                   FontSize="12.5"
+                                                   FontWeight="Medium"
+                                                   Margin="0,2,0,0"
+                                                   HorizontalAlignment="Center"
+                                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                    </StackPanel>
+                                    <Border x:Name="ActiveBar"
+                                            Width="20"
+                                            Height="3"
+                                            CornerRadius="1.5"
+                                            Background="#B8FFFFFF"
+                                            VerticalAlignment="Bottom"
+                                            HorizontalAlignment="Center"
+                                            Visibility="Collapsed"/>
+                                </Grid>
                             </Border>
                             <DataTemplate.Triggers>
                                 <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                    <Setter TargetName="TileBorder" Property="Background" Value="{DynamicResource HudTileSelectedBrush}"/>
+                                    <Setter TargetName="TileBorder" Property="Background" Value="{DynamicResource HudTileSelectedGradient}"/>
                                     <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource HudTileSelectedTextBrush}"/>
                                     <Setter TargetName="NativeText" Property="Foreground" Value="{DynamicResource HudTileSelectedSubtextBrush}"/>
+                                    <Setter TargetName="ActiveBar" Property="Visibility" Value="Visible"/>
                                 </DataTrigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>
@@ -81,23 +94,23 @@
                 <StackPanel x:Name="BannerPanel"
                             Orientation="Horizontal"
                             VerticalAlignment="Center"
-                            Margin="10,6"
+                            Margin="14,8"
                             Visibility="Collapsed">
                     <Ellipse x:Name="BannerDot"
-                             Width="10"
-                             Height="10"
-                             Margin="0,0,10,0"
+                             Width="11"
+                             Height="11"
+                             Margin="0,0,12,0"
                              VerticalAlignment="Center"
                              Fill="{DynamicResource AccentBrush}"/>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock x:Name="BannerTitleText"
                                    FontFamily="{StaticResource PiensaFontFamily}"
-                                   FontSize="16"
-                                   FontWeight="SemiBold"
+                                   FontSize="16.5"
+                                   FontWeight="Bold"
                                    Foreground="{DynamicResource PrimaryTextBrush}"/>
                         <TextBlock x:Name="BannerSubtitleText"
                                    FontFamily="{StaticResource PiensaFontFamily}"
-                                   FontSize="11.5"
+                                   FontSize="12"
                                    Foreground="{DynamicResource SecondaryTextBrush}"/>
                     </StackPanel>
                 </StackPanel>

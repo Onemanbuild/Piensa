@@ -1,5 +1,4 @@
 using System.Drawing;
-using System.Windows;
 using System.Windows.Forms;
 using Piensa.Core.Services;
 
@@ -15,6 +14,7 @@ internal sealed class TrayIconController : IDisposable
     private readonly ContextMenuStrip _menu;
     private readonly ToolStripMenuItem _openSettingsItem;
     private readonly ToolStripMenuItem _previewHudItem;
+    private readonly ToolStripMenuItem _aboutItem;
     private readonly ToolStripMenuItem _pauseItem;
     private readonly ToolStripMenuItem _quitItem;
     private Icon? _icon;
@@ -22,6 +22,7 @@ internal sealed class TrayIconController : IDisposable
 
     public event Action? OpenSettingsRequested;
     public event Action? PreviewHudRequested;
+    public event Action? OpenAboutRequested;
     public event Action? TogglePauseRequested;
     public event Action? QuitRequested;
 
@@ -36,6 +37,9 @@ internal sealed class TrayIconController : IDisposable
         _previewHudItem = new ToolStripMenuItem();
         _previewHudItem.Click += (_, _) => PreviewHudRequested?.Invoke();
 
+        _aboutItem = new ToolStripMenuItem();
+        _aboutItem.Click += (_, _) => OpenAboutRequested?.Invoke();
+
         _pauseItem = new ToolStripMenuItem();
         _pauseItem.Click += (_, _) => TogglePauseRequested?.Invoke();
 
@@ -44,6 +48,7 @@ internal sealed class TrayIconController : IDisposable
 
         _menu.Items.Add(_openSettingsItem);
         _menu.Items.Add(_previewHudItem);
+        _menu.Items.Add(_aboutItem);
         _menu.Items.Add(new ToolStripSeparator());
         _menu.Items.Add(_pauseItem);
         _menu.Items.Add(new ToolStripSeparator());
@@ -82,6 +87,7 @@ internal sealed class TrayIconController : IDisposable
     {
         _openSettingsItem.Text = _localization.Get("TrayOpenSettings");
         _previewHudItem.Text = _localization.Get("TrayPreviewHud");
+        _aboutItem.Text = _localization.Get("TrayAbout");
         _pauseItem.Text = _localization.Get(_isPaused ? "TrayResume" : "TrayPause");
         _quitItem.Text = _localization.Get("TrayQuit");
     }

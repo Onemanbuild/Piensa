@@ -9,6 +9,15 @@ public enum ThemeMode
     Dark
 }
 
+public enum AccentPreset
+{
+    Cobalt,
+    Indigo,
+    Emerald,
+    Rose,
+    System
+}
+
 public enum HudSpeed
 {
     Fast,
@@ -31,6 +40,7 @@ public sealed class AppSettings
     public ShortcutBinding Shortcut { get; set; } = ShortcutBinding.CapsLockPreset;
     public List<string> DisabledLayoutIds { get; set; } = [];
     public ThemeMode Theme { get; set; } = ThemeMode.System;
+    public AccentPreset Accent { get; set; } = AccentPreset.Cobalt;
     public HudSpeed HudSpeed { get; set; } = HudSpeed.Normal;
     public UiLanguage UiLanguage { get; set; } = UiLanguage.En;
     public bool StartWithWindows { get; set; }
@@ -59,6 +69,7 @@ public sealed class AppSettings
             Shortcut = ShortcutBinding.CapsLockPreset,
             DisabledLayoutIds = [],
             Theme = ThemeMode.System,
+            Accent = AccentPreset.Cobalt,
             HudSpeed = HudSpeed.Normal,
             UiLanguage = uiLang,
             StartWithWindows = false,
