@@ -41,6 +41,7 @@ public partial class SettingsWindow : Window
     public event Action<string, bool>? LayoutToggled;
     public event Action<ThemeMode>? ThemeModeChanged;
     public event Action<AccentPreset>? AccentPresetChanged;
+    public event Action<HudLayout>? HudLayoutChanged;
     public event Action<HudSpeed>? HudSpeedChanged;
     public event Action<UiLanguage>? UiLanguageChanged;
     public event Action<bool>? StartWithWindowsChanged;
@@ -113,6 +114,10 @@ public partial class SettingsWindow : Window
         ActiveStatusText.Text = _localization.Get(isPaused ? "PausedBadge" : "ActiveBadge");
 
         // Live HUD Stage preview layouts (enabled layouts only, fallback to installed)
+        bool isHorizontal = settings.HudLayout == HudLayout.Horizontal;
+        VerticalPreviewStage.Visibility = isHorizontal ? Visibility.Collapsed : Visibility.Visible;
+        HorizontalPreviewStage.Visibility = isHorizontal ? Visibility.Visible : Visibility.Collapsed;
+
         var enabled = installedLayouts.Where(l => !disabledIds.Contains(l.Id)).ToList();
         _previewLayouts = enabled.Count > 0 ? enabled : installedLayouts.ToList();
         if (_previewSelectedIndex >= _previewLayouts.Count)
@@ -156,6 +161,9 @@ public partial class SettingsWindow : Window
         AccentEmeraldRadio.IsChecked = settings.Accent == AccentPreset.Emerald;
         AccentRoseRadio.IsChecked = settings.Accent == AccentPreset.Rose;
         AccentSystemRadio.IsChecked = settings.Accent == AccentPreset.System;
+
+        LayoutVerticalRadio.IsChecked = settings.HudLayout == HudLayout.Vertical;
+        LayoutHorizontalRadio.IsChecked = settings.HudLayout == HudLayout.Horizontal;
 
         SpeedFastRadio.IsChecked = settings.HudSpeed == HudSpeed.Fast;
         SpeedNormalRadio.IsChecked = settings.HudSpeed == HudSpeed.Normal;
@@ -203,7 +211,10 @@ public partial class SettingsWindow : Window
         TabSettingsRadio.Content = _localization.Get("TabSettings");
         TabAboutRadio.Content = _localization.Get("TabAbout");
         LivePreviewLabelText.Text = _localization.Get("LivePreviewLabel");
+        LivePreviewLabelHorizText.Text = _localization.Get("LivePreviewLabel");
+        LivePreviewLayoutChipText.Text = _localization.Get("LayoutVertical");
         PreviewHudButtonText.Text = _localization.Get("PreviewHud");
+        PreviewHudHorizButtonText.Text = _localization.Get("PreviewHud");
 
         ShortcutSectionText.Text = _localization.Get("ShortcutSection");
         PresetCapsLock.Content = _localization.Get("PresetCapsLock");
@@ -232,6 +243,10 @@ public partial class SettingsWindow : Window
         AccentEmeraldRadio.ToolTip = _localization.Get("AccentEmerald");
         AccentRoseRadio.ToolTip = _localization.Get("AccentRose");
         AccentSystemRadio.ToolTip = _localization.Get("AccentSystem");
+
+        HudLayoutLabelText.Text = _localization.Get("HudLayoutLabel");
+        LayoutVerticalRadio.Content = _localization.Get("LayoutVertical");
+        LayoutHorizontalRadio.Content = _localization.Get("LayoutHorizontal");
 
         SpeedLabelText.Text = _localization.Get("SpeedLabel");
         SpeedFastRadio.Content = _localization.Get("SpeedFast");
@@ -278,6 +293,7 @@ public partial class SettingsWindow : Window
             list.Add(new MiniHudTileViewModel(i, l.BadgeCode, l.NativeName, i == _previewSelectedIndex));
         }
         LivePreviewTilesList.ItemsSource = list;
+        VerticalPreviewTilesList.ItemsSource = list;
     }
 
     private void OnTabSettingsClick(object sender, RoutedEventArgs e) => SwitchTab(showAbout: false);
@@ -338,6 +354,9 @@ public partial class SettingsWindow : Window
     private void OnAccentEmeraldClick(object sender, RoutedEventArgs e) => AccentPresetChanged?.Invoke(AccentPreset.Emerald);
     private void OnAccentRoseClick(object sender, RoutedEventArgs e) => AccentPresetChanged?.Invoke(AccentPreset.Rose);
     private void OnAccentSystemClick(object sender, RoutedEventArgs e) => AccentPresetChanged?.Invoke(AccentPreset.System);
+
+    private void OnLayoutVerticalClick(object sender, RoutedEventArgs e) => HudLayoutChanged?.Invoke(HudLayout.Vertical);
+    private void OnLayoutHorizontalClick(object sender, RoutedEventArgs e) => HudLayoutChanged?.Invoke(HudLayout.Horizontal);
 
     private void OnSpeedFastClick(object sender, RoutedEventArgs e) => HudSpeedChanged?.Invoke(HudSpeed.Fast);
     private void OnSpeedNormalClick(object sender, RoutedEventArgs e) => HudSpeedChanged?.Invoke(HudSpeed.Normal);

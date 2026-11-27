@@ -25,6 +25,12 @@ public enum HudSpeed
     Slow
 }
 
+public enum HudLayout
+{
+    Vertical,
+    Horizontal
+}
+
 public enum UiLanguage
 {
     En,
@@ -42,6 +48,7 @@ public sealed class AppSettings
     public ThemeMode Theme { get; set; } = ThemeMode.System;
     public AccentPreset Accent { get; set; } = AccentPreset.Cobalt;
     public HudSpeed HudSpeed { get; set; } = HudSpeed.Normal;
+    public HudLayout HudLayout { get; set; } = HudLayout.Vertical;
     public UiLanguage UiLanguage { get; set; } = UiLanguage.En;
     public bool StartWithWindows { get; set; }
     public bool ShowOnExternalSwitch { get; set; } = true;
@@ -71,6 +78,7 @@ public sealed class AppSettings
             Theme = ThemeMode.System,
             Accent = AccentPreset.Cobalt,
             HudSpeed = HudSpeed.Normal,
+            HudLayout = HudLayout.Vertical,
             UiLanguage = uiLang,
             StartWithWindows = false,
             ShowOnExternalSwitch = true,

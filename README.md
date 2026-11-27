@@ -10,11 +10,13 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/hud-dark.png" alt="Piensa Centered HUD (Dark)" width="540"/>
+  <img src="docs/screenshots/hud-dark.png" alt="Piensa Vertical Apple-Style HUD (Dark)" width="340"/>
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/hud-light.png" alt="Piensa Vertical Apple-Style HUD (Light)" width="340"/>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/hud-light.png" alt="Piensa Centered HUD (Light)" width="540"/>
+  <img src="docs/screenshots/hud-horizontal-dark.png" alt="Piensa Horizontal Strip Mode (Dark)" width="520"/>
 </p>
 
 ---

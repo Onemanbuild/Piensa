@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
 using System.Windows;
-using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
@@ -34,7 +33,7 @@ public partial class HudWindow : Window
         DwmBackdropHelper.ApplyHudNonActivatingExStyles(this);
     }
 
-    public void ShowSnapshot(HudSnapshot snapshot, int durationMs, bool keepOpenForHold)
+    public void ShowSnapshot(HudSnapshot snapshot, int durationMs, bool keepOpenForHold, HudLayout layout = HudLayout.Vertical)
     {
         if (!snapshot.IsVisible)
         {
@@ -45,7 +44,7 @@ public partial class HudWindow : Window
         _hideTimer.Stop();
         _isFadingOut = false;
 
-        ApplySnapshotContent(snapshot);
+        ApplySnapshotContent(snapshot, layout);
         UpdateLayout();
         CenterOnActiveMonitor();
 
@@ -95,21 +94,25 @@ public partial class HudWindow : Window
         RootContainer.BeginAnimation(OpacityProperty, fade);
     }
 
-    internal void PrepareForScreenshotCapture(HudSnapshot snapshot)
+    internal void PrepareForScreenshotCapture(HudSnapshot snapshot, HudLayout layout = HudLayout.Vertical)
     {
         _hideTimer.Stop();
-        ApplySnapshotContent(snapshot);
+        ApplySnapshotContent(snapshot, layout);
         RootContainer.Opacity = 1;
         HudScale.ScaleX = 1;
         HudScale.ScaleY = 1;
     }
 
-    private void ApplySnapshotContent(HudSnapshot snapshot)
+    private void ApplySnapshotContent(HudSnapshot snapshot, HudLayout layout)
     {
         if (snapshot.IsBannerActive)
         {
-            LayoutsList.Visibility = Visibility.Collapsed;
+            VerticalLayoutsList.Visibility = Visibility.Collapsed;
+            HorizontalLayoutsList.Visibility = Visibility.Collapsed;
             BannerPanel.Visibility = Visibility.Visible;
+            HudPill.CornerRadius = new CornerRadius(20);
+            HudPill.Padding = new Thickness(12, 10, 12, 10);
+
             BannerTitleText.Text = snapshot.BannerTitle ?? string.Empty;
             BannerSubtitleText.Text = snapshot.BannerSubtitle ?? string.Empty;
             BannerDot.Fill = (System.Windows.Media.Brush)FindResource(
@@ -120,14 +123,29 @@ public partial class HudWindow : Window
         else
         {
             BannerPanel.Visibility = Visibility.Collapsed;
-            LayoutsList.Visibility = Visibility.Visible;
             var tiles = new List<HudTileViewModel>(snapshot.OrderedLayouts.Count);
             for (int i = 0; i < snapshot.OrderedLayouts.Count; i++)
             {
                 var item = snapshot.OrderedLayouts[i];
                 tiles.Add(new HudTileViewModel(item.BadgeCode, item.NativeName, i == snapshot.HighlightIndex));
             }
-            LayoutsList.ItemsSource = tiles;
+
+            if (layout == HudLayout.Horizontal)
+            {
+                VerticalLayoutsList.Visibility = Visibility.Collapsed;
+                HorizontalLayoutsList.Visibility = Visibility.Visible;
+                HorizontalLayoutsList.ItemsSource = tiles;
+                HudPill.CornerRadius = new CornerRadius(24);
+                HudPill.Padding = new Thickness(12, 10, 12, 10);
+            }
+            else
+            {
+                HorizontalLayoutsList.Visibility = Visibility.Collapsed;
+                VerticalLayoutsList.Visibility = Visibility.Visible;
+                VerticalLayoutsList.ItemsSource = tiles;
+                HudPill.CornerRadius = new CornerRadius(20);
+                HudPill.Padding = new Thickness(10, 9, 10, 9);
+            }
         }
     }
 

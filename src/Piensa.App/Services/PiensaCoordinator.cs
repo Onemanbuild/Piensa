@@ -138,6 +138,11 @@ internal sealed class PiensaCoordinator : IDisposable
             _settings.HudSpeed = speed;
             SaveAndRefresh();
         };
+        _settingsWindow.HudLayoutChanged += layout =>
+        {
+            _settings.HudLayout = layout;
+            SaveAndRefresh();
+        };
         _settingsWindow.UiLanguageChanged += lang =>
         {
             _settings.UiLanguage = lang;
@@ -174,7 +179,7 @@ internal sealed class PiensaCoordinator : IDisposable
             TsfProfileSwitcher.SwitchForegroundLayout(action.TargetLayout.Hkl);
         }
 
-        _hudWindow.ShowSnapshot(action.Snapshot, _settings.GetHudDurationMs(), keepOpenForHold: false);
+        _hudWindow.ShowSnapshot(action.Snapshot, _settings.GetHudDurationMs(), keepOpenForHold: false, _settings.HudLayout);
         _tray.UpdateState(_isPaused, action.TargetLayout.BadgeCode);
     }
 
@@ -188,7 +193,7 @@ internal sealed class PiensaCoordinator : IDisposable
         var action = _engine.BeginOrStepHoldSelection();
         if (action is null) return;
 
-        _hudWindow.ShowSnapshot(action.Snapshot, _settings.GetHudDurationMs(), keepOpenForHold: true);
+        _hudWindow.ShowSnapshot(action.Snapshot, _settings.GetHudDurationMs(), keepOpenForHold: true, _settings.HudLayout);
     }
 
     private void OnHoldCommitRequested()
@@ -230,7 +235,7 @@ internal sealed class PiensaCoordinator : IDisposable
         var hud = _engine.OnExternalLayoutChanged(newLayoutId);
         if (hud is not null && hud.OrderedLayouts.Count > 0)
         {
-            _hudWindow.ShowSnapshot(hud, _settings.GetHudDurationMs(), keepOpenForHold: false);
+            _hudWindow.ShowSnapshot(hud, _settings.GetHudDurationMs(), keepOpenForHold: false, _settings.HudLayout);
             _tray.UpdateState(_isPaused, hud.OrderedLayouts[0].BadgeCode);
         }
     }
@@ -242,7 +247,7 @@ internal sealed class PiensaCoordinator : IDisposable
         _previewIndex = (_previewIndex + 1) % count;
         var snapshot = _engine.CreatePreviewSnapshot(_previewIndex);
         _settingsWindow.SetPreviewHighlight(_previewIndex);
-        _hudWindow.ShowSnapshot(snapshot, _settings.GetHudDurationMs(), keepOpenForHold: false);
+        _hudWindow.ShowSnapshot(snapshot, _settings.GetHudDurationMs(), keepOpenForHold: false, _settings.HudLayout);
     }
 
     private void TogglePause()

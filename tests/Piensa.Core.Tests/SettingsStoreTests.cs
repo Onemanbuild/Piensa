@@ -18,6 +18,7 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(ShortcutPreset.CapsLock, settings.Shortcut.Preset);
         Assert.Equal(ThemeMode.System, settings.Theme);
         Assert.Equal(HudSpeed.Normal, settings.HudSpeed);
+        Assert.Equal(HudLayout.Vertical, settings.HudLayout);
         Assert.Equal(900, settings.GetHudDurationMs());
         Assert.True(settings.ShowOnExternalSwitch);
     }
@@ -48,6 +49,7 @@ public sealed class SettingsStoreTests : IDisposable
             Theme = ThemeMode.Dark,
             Accent = AccentPreset.Indigo,
             HudSpeed = HudSpeed.Fast,
+            HudLayout = HudLayout.Horizontal,
             UiLanguage = UiLanguage.Lo,
             StartWithWindows = true,
             ShowOnExternalSwitch = false,
@@ -62,6 +64,7 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(ThemeMode.Dark, loaded.Theme);
         Assert.Equal(AccentPreset.Indigo, loaded.Accent);
         Assert.Equal(HudSpeed.Fast, loaded.HudSpeed);
+        Assert.Equal(HudLayout.Horizontal, loaded.HudLayout);
         Assert.Equal(UiLanguage.Lo, loaded.UiLanguage);
         Assert.True(loaded.StartWithWindows);
         Assert.False(loaded.ShowOnExternalSwitch);

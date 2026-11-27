@@ -29,27 +29,28 @@ internal static class ScreenshotExporter
         var hudSnapshot = new HudSnapshot(layouts, HighlightIndex: 1, IsVisible: true);
         var defaultCobalt = Color.FromRgb(0x25, 0x63, 0xEB);
 
-        // Dark HUD, Settings & About
+        // Dark HUD (Vertical Mac Default + Horizontal), Settings & About
         PiensaCoordinator.ApplyThemeAndAccent(isDark: true, AccentPreset.Cobalt, defaultCobalt);
-        RenderHud(hudSnapshot, Path.Combine(outputDir, "hud-dark.png"));
-        RenderSettings(layouts, UiLanguage.En, isDark: true, AccentPreset.Cobalt, showAbout: false, Path.Combine(outputDir, "settings-dark.png"));
-        RenderSettings(layouts, UiLanguage.Lo, isDark: true, AccentPreset.Cobalt, showAbout: false, Path.Combine(outputDir, "settings-lao-dark.png"));
-        RenderSettings(layouts, UiLanguage.En, isDark: true, AccentPreset.Cobalt, showAbout: true, Path.Combine(outputDir, "about-dark.png"));
+        RenderHud(hudSnapshot, HudLayout.Vertical, Path.Combine(outputDir, "hud-dark.png"));
+        RenderHud(hudSnapshot, HudLayout.Horizontal, Path.Combine(outputDir, "hud-horizontal-dark.png"));
+        RenderSettings(layouts, UiLanguage.En, isDark: true, AccentPreset.Cobalt, HudLayout.Vertical, showAbout: false, Path.Combine(outputDir, "settings-dark.png"));
+        RenderSettings(layouts, UiLanguage.Lo, isDark: true, AccentPreset.Cobalt, HudLayout.Vertical, showAbout: false, Path.Combine(outputDir, "settings-lao-dark.png"));
+        RenderSettings(layouts, UiLanguage.En, isDark: true, AccentPreset.Cobalt, HudLayout.Vertical, showAbout: true, Path.Combine(outputDir, "about-dark.png"));
 
         // Light HUD & Thai Settings
         PiensaCoordinator.ApplyThemeAndAccent(isDark: false, AccentPreset.Cobalt, defaultCobalt);
-        RenderHud(hudSnapshot, Path.Combine(outputDir, "hud-light.png"));
-        RenderSettings(layouts, UiLanguage.Th, isDark: false, AccentPreset.Cobalt, showAbout: false, Path.Combine(outputDir, "settings-thai-light.png"));
+        RenderHud(hudSnapshot, HudLayout.Vertical, Path.Combine(outputDir, "hud-light.png"));
+        RenderSettings(layouts, UiLanguage.Th, isDark: false, AccentPreset.Cobalt, HudLayout.Vertical, showAbout: false, Path.Combine(outputDir, "settings-thai-light.png"));
     }
 
-    private static void RenderHud(HudSnapshot snapshot, string filePath)
+    private static void RenderHud(HudSnapshot snapshot, HudLayout layout, string filePath)
     {
         var hud = new HudWindow
         {
             Left = -10000,
             Top = -10000
         };
-        hud.PrepareForScreenshotCapture(snapshot);
+        hud.PrepareForScreenshotCapture(snapshot, layout);
         hud.Show();
         hud.UpdateLayout();
         SaveVisualToPng(hud.RootContainer, filePath);
@@ -61,6 +62,7 @@ internal static class ScreenshotExporter
         UiLanguage uiLanguage,
         bool isDark,
         AccentPreset accent,
+        HudLayout hudLayout,
         bool showAbout,
         string filePath)
     {
@@ -71,6 +73,7 @@ internal static class ScreenshotExporter
             Theme = isDark ? ThemeMode.Dark : ThemeMode.Light,
             Accent = accent,
             HudSpeed = HudSpeed.Normal,
+            HudLayout = hudLayout,
             UiLanguage = uiLanguage,
             StartWithWindows = true,
             ShowOnExternalSwitch = true
