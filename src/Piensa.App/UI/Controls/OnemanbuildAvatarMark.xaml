@@ -1,0 +1,48 @@
+<UserControl x:Class="Piensa.App.UI.Controls.OnemanbuildAvatarMark"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             UseLayoutRounding="False"
+             SnapsToDevicePixels="False">
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="512" Height="512">
+            <!-- Noir Dot Rounded Studio Tile -->
+            <Rectangle Canvas.Left="4" Canvas.Top="4"
+                       Width="504" Height="504"
+                       RadiusX="140" RadiusY="140"
+                       Fill="#09090B"
+                       Stroke="#29FFFFFF"
+                       StrokeThickness="8"/>
+
+            <!-- Subtle Registration Pinholes (Inactive Matrix Cells) -->
+            <Ellipse Canvas.Left="136.5" Canvas.Top="142.5" Width="11" Height="11" Fill="#14FFFFFF"/>
+            <Ellipse Canvas.Left="136.5" Canvas.Top="250.5" Width="11" Height="11" Fill="#14FFFFFF"/>
+            <Ellipse Canvas.Left="136.5" Canvas.Top="304.5" Width="11" Height="11" Fill="#14FFFFFF"/>
+            <Ellipse Canvas.Left="136.5" Canvas.Top="358.5" Width="11" Height="11" Fill="#14FFFFFF"/>
+            <Ellipse Canvas.Left="244.5" Canvas.Top="196.5" Width="11" Height="11" Fill="#14FFFFFF"/>
+            <Ellipse Canvas.Left="244.5" Canvas.Top="304.5" Width="11" Height="11" Fill="#14FFFFFF"/>
+            <Ellipse Canvas.Left="298.5" Canvas.Top="196.5" Width="11" Height="11" Fill="#14FFFFFF"/>
+            <Ellipse Canvas.Left="298.5" Canvas.Top="304.5" Width="11" Height="11" Fill="#14FFFFFF"/>
+            <Ellipse Canvas.Left="352.5" Canvas.Top="142.5" Width="11" Height="11" Fill="#14FFFFFF"/>
+            <Ellipse Canvas.Left="352.5" Canvas.Top="250.5" Width="11" Height="11" Fill="#14FFFFFF"/>
+            <Ellipse Canvas.Left="352.5" Canvas.Top="358.5" Width="11" Height="11" Fill="#14FFFFFF"/>
+
+            <!-- "1" Spine Dots (Pure Stark White) -->
+            <Ellipse Canvas.Left="119.5" Canvas.Top="179.5" Width="45" Height="45" Fill="#FFFFFF"/>
+            <Ellipse Canvas.Left="173.5" Canvas.Top="125.5" Width="45" Height="45" Fill="#FFFFFF"/>
+            <Ellipse Canvas.Left="173.5" Canvas.Top="179.5" Width="45" Height="45" Fill="#FFFFFF"/>
+            <Ellipse Canvas.Left="173.5" Canvas.Top="233.5" Width="45" Height="45" Fill="#FFFFFF"/>
+            <Ellipse Canvas.Left="173.5" Canvas.Top="287.5" Width="45" Height="45" Fill="#FFFFFF"/>
+            <Ellipse Canvas.Left="173.5" Canvas.Top="341.5" Width="45" Height="45" Fill="#FFFFFF"/>
+
+            <!-- "B" Matrix Dots (Brushed Platinum) -->
+            <Ellipse Canvas.Left="227.5" Canvas.Top="125.5" Width="45" Height="45" Fill="#B4BDCB"/>
+            <Ellipse Canvas.Left="281.5" Canvas.Top="125.5" Width="45" Height="45" Fill="#B4BDCB"/>
+            <Ellipse Canvas.Left="335.5" Canvas.Top="179.5" Width="45" Height="45" Fill="#B4BDCB"/>
+            <Ellipse Canvas.Left="227.5" Canvas.Top="233.5" Width="45" Height="45" Fill="#B4BDCB"/>
+            <Ellipse Canvas.Left="281.5" Canvas.Top="233.5" Width="45" Height="45" Fill="#B4BDCB"/>
+            <Ellipse Canvas.Left="335.5" Canvas.Top="287.5" Width="45" Height="45" Fill="#B4BDCB"/>
+            <Ellipse Canvas.Left="227.5" Canvas.Top="341.5" Width="45" Height="45" Fill="#B4BDCB"/>
+            <Ellipse Canvas.Left="281.5" Canvas.Top="341.5" Width="45" Height="45" Fill="#B4BDCB"/>
+        </Canvas>
+    </Viewbox>
+</UserControl>
