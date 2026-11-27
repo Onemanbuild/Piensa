@@ -81,4 +81,4 @@ dotnet publish src/Piensa.App/Piensa.App.csproj -c Release -r win-x64 --self-con
 - **`src/Piensa.App`** (`net8.0-windows`): Frameless WPF Studio UI, bespoke `PiensaLogoMark`, bundled Google Fonts (SIL OFL 1.1: **Plus Jakarta Sans**, **IBM Plex Sans Thai**, **Noto Sans Lao**), `WH_KEYBOARD_LL` global hook, `WM_INPUTLANGCHANGEREQUEST` + UWP `CoreWindow` layout switching, system tray controller, and single-instance IPC pipe.
 - **`tests/Piensa.Core.Tests`** (`net8.0`, xUnit): Unit test suite covering MRU switching, Caps Lock repeat storms, shortcut lockout guards, resilient settings fallback, and trilingual key parity.
 
-Created by **Nikkydrop** · Licensed under [MIT](LICENSE).
+Created by **Onemanbuild** · Licensed under [MIT](LICENSE).

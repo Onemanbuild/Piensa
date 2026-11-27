@@ -24,9 +24,9 @@ public sealed record MiniHudTileViewModel(
 
 public partial class SettingsWindow : Window
 {
-    private const string RepoUrl = "https://github.com/Nikkydrop/Piensa";
-    private const string ReleasesUrl = "https://github.com/Nikkydrop/Piensa/releases";
-    private const string IssuesUrl = "https://github.com/Nikkydrop/Piensa/issues";
+    private const string RepoUrl = "https://github.com/Onemanbuild/Piensa";
+    private const string ReleasesUrl = "https://github.com/Onemanbuild/Piensa/releases";
+    private const string IssuesUrl = "https://github.com/Onemanbuild/Piensa/issues";
 
     private readonly LocalizationService _localization;
     private List<KeyboardLayoutInfo> _previewLayouts = [];

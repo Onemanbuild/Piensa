@@ -523,7 +523,7 @@
                         <!-- Quiet Footer Credit Bar -->
                         <Grid Margin="4,2,4,0">
                             <TextBlock x:Name="FooterCreditText"
-                                       Text="Crafted by Nikkydrop · MIT"
+                                       Text="Crafted by Onemanbuild · MIT"
                                        FontSize="11.5"
                                        VerticalAlignment="Center"
                                        Foreground="{DynamicResource MutedTextBrush}"/>
@@ -583,7 +583,7 @@
                                         CornerRadius="12"
                                         Background="{DynamicResource HudTileSelectedGradient}"
                                         Margin="0,0,12,0">
-                                    <TextBlock Text="ND"
+                                    <TextBlock Text="OB"
                                                FontSize="14"
                                                FontWeight="Bold"
                                                Foreground="#FFFFFF"
@@ -593,7 +593,7 @@
 
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
                                     <TextBlock x:Name="AboutCreatorTitleText"
-                                               Text="Nikkydrop"
+                                               Text="Onemanbuild"
                                                FontSize="15"
                                                FontWeight="Bold"
                                                Foreground="{DynamicResource PrimaryTextBrush}"/>
@@ -666,7 +666,7 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <TextBlock x:Name="CreditLicenseLabelText" Text="License" FontSize="12.5" Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                    <TextBlock x:Name="CreditLicenseValueText" Grid.Column="1" Text="MIT License © 2026 Nikkydrop" FontSize="12.5" FontWeight="Medium" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                    <TextBlock x:Name="CreditLicenseValueText" Grid.Column="1" Text="MIT License © 2026 Onemanbuild" FontSize="12.5" FontWeight="Medium" HorizontalAlignment="Right" Foreground="{DynamicResource PrimaryTextBrush}"/>
                                 </Grid>
 
                                 <Border Height="1" Background="{DynamicResource DividerBrush}" Margin="0,0,0,8"/>
