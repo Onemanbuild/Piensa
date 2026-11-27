@@ -39,13 +39,13 @@ On Windows 11, switching keyboard languages either happens silently with zero vi
 - **Trilingual Settings, About & Tray UI:** Live-switchable between **ລາວ (Lao)**, **ไทย (Thai)**, and **English** with zero restart, plus a dedicated **About & Credits** tab.
 
 <p align="center">
-  <img src="docs/screenshots/settings-dark.png" alt="Piensa Settings (Dark)" width="420"/>
+  <img src="docs/screenshots/settings-dark.png" alt="Piensa HUD & Shortcut Tab (Dark)" width="420"/>
   &nbsp;&nbsp;
-  <img src="docs/screenshots/settings-thai-light.png" alt="Piensa Settings (Thai Light)" width="420"/>
+  <img src="docs/screenshots/settings-languages-dark.png" alt="Piensa Languages & System Tab (Dark)" width="420"/>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/settings-lao-dark.png" alt="Piensa Settings (Lao Dark)" width="420"/>
+  <img src="docs/screenshots/settings-thai-light.png" alt="Piensa Settings (Thai Light)" width="420"/>
   &nbsp;&nbsp;
   <img src="docs/screenshots/about-dark.png" alt="Piensa About & Credits" width="420"/>
 </p>

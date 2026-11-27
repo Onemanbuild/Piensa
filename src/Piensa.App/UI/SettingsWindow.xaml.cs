@@ -12,6 +12,13 @@ using CheckBox = System.Windows.Controls.CheckBox;
 
 namespace Piensa.App.UI;
 
+public enum SettingsTab
+{
+    Hud,
+    Languages,
+    About
+}
+
 public sealed record LanguageToggleItem(
     string Id,
     string BadgeCode,
@@ -57,13 +64,14 @@ public partial class SettingsWindow : Window
     private const string ReleasesUrl = "https://github.com/Onemanbuild/Piensa/releases";
     private const string IssuesUrl = "https://github.com/Onemanbuild/Piensa/issues";
 
-    private const double MiniVerticalRowPitch = 34.0;   // 31px height + 1.5px top + 1.5px bottom margin
+    private const double MiniVerticalRowPitch = 32.0;    // 29px height + 1.5px top + 1.5px bottom margin
     private const double MiniHorizontalTilePitch = 82.0; // 76px width + 3px left + 3px right margin
 
     private readonly LocalizationService _localization;
     private readonly ObservableCollection<MiniHudTileViewModel> _previewTiles = [];
     private List<KeyboardLayoutInfo> _previewLayouts = [];
     private int _previewSelectedIndex;
+    private SettingsTab _activeTab = SettingsTab.Hud;
     private bool _allowClose;
     private bool _isDark;
     private bool _isRecording;
@@ -77,6 +85,7 @@ public partial class SettingsWindow : Window
     public event Action<HudLayout>? HudLayoutChanged;
     public event Action<HudSpeed>? HudSpeedChanged;
     public event Action<UiLanguage>? UiLanguageChanged;
+    public event Action<bool>? SwitchingEnabledChanged;
     public event Action<bool>? StartWithWindowsChanged;
     public event Action<bool>? ShowOnExternalSwitchChanged;
 
@@ -98,22 +107,25 @@ public partial class SettingsWindow : Window
         Close();
     }
 
-    public void SwitchTab(bool showAbout, bool animate = true)
+    public void SwitchTab(SettingsTab tab, bool animate = true)
     {
-        TabSettingsRadio.IsChecked = !showAbout;
-        TabAboutRadio.IsChecked = showAbout;
+        TabHudRadio.IsChecked = tab == SettingsTab.Hud;
+        TabLanguagesRadio.IsChecked = tab == SettingsTab.Languages;
+        TabAboutRadio.IsChecked = tab == SettingsTab.About;
 
-        var incoming = showAbout ? AboutPanel : SettingsPanel;
-        var outgoing = showAbout ? SettingsPanel : AboutPanel;
-        var slide = showAbout ? AboutPanelSlide : SettingsPanelSlide;
-
-        if (incoming.Visibility == Visibility.Visible && outgoing.Visibility == Visibility.Collapsed)
+        if (_activeTab == tab && GetPanel(tab).Visibility == Visibility.Visible)
         {
             return;
         }
 
-        outgoing.Visibility = Visibility.Collapsed;
-        incoming.Visibility = Visibility.Visible;
+        _activeTab = tab;
+
+        HudTabPanel.Visibility = tab == SettingsTab.Hud ? Visibility.Visible : Visibility.Collapsed;
+        LanguagesTabPanel.Visibility = tab == SettingsTab.Languages ? Visibility.Visible : Visibility.Collapsed;
+        AboutTabPanel.Visibility = tab == SettingsTab.About ? Visibility.Visible : Visibility.Collapsed;
+
+        var incoming = GetPanel(tab);
+        var slide = GetSlideTransform(tab);
 
         if (!animate || !IsVisible)
         {
@@ -125,13 +137,27 @@ public partial class SettingsWindow : Window
         }
 
         var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-        var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150)) { EasingFunction = ease };
-        var move = new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(150)) { EasingFunction = ease };
+        var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(140)) { EasingFunction = ease };
+        var move = new DoubleAnimation(4, 0, TimeSpan.FromMilliseconds(140)) { EasingFunction = ease };
         Timeline.SetDesiredFrameRate(fade, 120);
         Timeline.SetDesiredFrameRate(move, 120);
         incoming.BeginAnimation(OpacityProperty, fade);
         slide.BeginAnimation(TranslateTransform.YProperty, move);
     }
+
+    private UIElement GetPanel(SettingsTab tab) => tab switch
+    {
+        SettingsTab.Languages => LanguagesTabPanel,
+        SettingsTab.About => AboutTabPanel,
+        _ => HudTabPanel
+    };
+
+    private TranslateTransform GetSlideTransform(SettingsTab tab) => tab switch
+    {
+        SettingsTab.Languages => LanguagesTabSlide,
+        SettingsTab.About => AboutTabSlide,
+        _ => HudTabSlide
+    };
 
     protected override void OnSourceInitialized(EventArgs e)
     {
@@ -177,10 +203,10 @@ public partial class SettingsWindow : Window
         ActiveStatusText.Foreground = statusBrush;
         ActiveStatusText.Text = _localization.Get(isPaused ? "PausedBadge" : "ActiveBadge");
 
-        // Live HUD Stage preview layouts (enabled layouts only, fallback to installed)
+        // Live HUD Stage preview layouts (fixed-height container swaps Vertical/Horizontal cleanly)
         bool isHorizontal = settings.HudLayout == HudLayout.Horizontal;
-        VerticalPreviewStage.Visibility = isHorizontal ? Visibility.Collapsed : Visibility.Visible;
-        HorizontalPreviewStage.Visibility = isHorizontal ? Visibility.Visible : Visibility.Collapsed;
+        VerticalPreviewWrap.Visibility = isHorizontal ? Visibility.Collapsed : Visibility.Visible;
+        HorizontalPreviewWrap.Visibility = isHorizontal ? Visibility.Visible : Visibility.Collapsed;
 
         var enabled = installedLayouts.Where(l => !disabledIds.Contains(l.Id)).ToList();
         _previewLayouts = enabled.Count > 0 ? enabled : installedLayouts.ToList();
@@ -215,7 +241,7 @@ public partial class SettingsWindow : Window
         LanguagesItemsControl.ItemsSource = items;
         DetectedCountText.Text = _localization.Format("DetectedCountFmt", installedLayouts.Count);
 
-        // Theme, Accent, Layout, Speed, UI Lang
+        // Theme, Accent, Layout, Speed, UI Lang, Toggles
         ThemeSystemRadio.IsChecked = settings.Theme == ThemeMode.System;
         ThemeLightRadio.IsChecked = settings.Theme == ThemeMode.Light;
         ThemeDarkRadio.IsChecked = settings.Theme == ThemeMode.Dark;
@@ -237,6 +263,7 @@ public partial class SettingsWindow : Window
         UiThaiRadio.IsChecked = settings.UiLanguage == UiLanguage.Th;
         UiEngRadio.IsChecked = settings.UiLanguage == UiLanguage.En;
 
+        SwitchingActiveToggle.IsChecked = !isPaused;
         StartWithWindowsToggle.IsChecked = settings.StartWithWindows;
         ShowExternalSwitchToggle.IsChecked = settings.ShowOnExternalSwitch;
     }
@@ -272,13 +299,13 @@ public partial class SettingsWindow : Window
     {
         AppTitleText.Text = _localization.Get("AppTitle");
         VersionBadgeText.Text = _localization.Get("VersionBadge");
-        TabSettingsRadio.Content = _localization.Get("TabSettings");
+        TabHudRadio.Content = _localization.Get("TabHud");
+        TabLanguagesRadio.Content = _localization.Get("TabLanguages");
         TabAboutRadio.Content = _localization.Get("TabAbout");
         LivePreviewLabelText.Text = _localization.Get("LivePreviewLabel");
-        LivePreviewLabelHorizText.Text = _localization.Get("LivePreviewLabel");
-        LivePreviewLayoutChipText.Text = _localization.Get("LayoutVertical");
         PreviewHudButtonText.Text = _localization.Get("PreviewHud");
-        PreviewHudHorizButtonText.Text = _localization.Get("PreviewHud");
+        LayoutVerticalRadio.Content = _localization.Get("LayoutVertical");
+        LayoutHorizontalRadio.Content = _localization.Get("LayoutHorizontal");
 
         ShortcutSectionText.Text = _localization.Get("ShortcutSection");
         PresetCapsLock.Content = _localization.Get("PresetCapsLock");
@@ -292,10 +319,7 @@ public partial class SettingsWindow : Window
         CapsHoldBadgeText.Text = _localization.Get("CapsLockHoldChip");
         ConflictBadgeText.Text = _localization.Get("ConflictWarning");
 
-        LanguagesSectionText.Text = _localization.Get("LanguagesSection");
-        MinTwoNoteText.Text = _localization.Get("MinTwoLanguagesNote");
-
-        AppearanceSectionText.Text = _localization.Get("AppearanceSection");
+        HudStyleSectionText.Text = _localization.Get("HudStyleSection");
         ThemeLabelText.Text = _localization.Get("ThemeLabel");
         ThemeSystemRadio.Content = _localization.Get("ThemeSystem");
         ThemeLightRadio.Content = _localization.Get("ThemeLight");
@@ -308,21 +332,21 @@ public partial class SettingsWindow : Window
         AccentRoseRadio.ToolTip = _localization.Get("AccentRose");
         AccentSystemRadio.ToolTip = _localization.Get("AccentSystem");
 
-        HudLayoutLabelText.Text = _localization.Get("HudLayoutLabel");
-        LayoutVerticalRadio.Content = _localization.Get("LayoutVertical");
-        LayoutHorizontalRadio.Content = _localization.Get("LayoutHorizontal");
-
         SpeedLabelText.Text = _localization.Get("SpeedLabel");
         SpeedFastRadio.Content = _localization.Get("SpeedFast");
         SpeedNormalRadio.Content = _localization.Get("SpeedNormal");
         SpeedSlowRadio.Content = _localization.Get("SpeedSlow");
 
+        // Languages & System tab
+        LanguagesSectionText.Text = _localization.Get("LanguagesSection");
+        MinTwoNoteText.Text = _localization.Get("MinTwoLanguagesNote");
+        AppSystemSectionText.Text = _localization.Get("AppSystemSection");
         UiLanguageLabelText.Text = _localization.Get("UiLanguageLabel");
+        SwitchingActiveText.Text = _localization.Get("SwitchingActiveLabel");
         StartWithWindowsText.Text = _localization.Get("StartWithWindows");
         ShowExternalSwitchText.Text = _localization.Get("ShowOnExternalSwitch");
 
         FooterCreditText.Text = _localization.Get("FooterCredit");
-        FooterAboutBtn.Content = _localization.Get("TabAbout");
 
         // About tab
         AboutTaglineText.Text = _localization.Get("AppTagline");
@@ -402,8 +426,9 @@ public partial class SettingsWindow : Window
         transform.BeginAnimation(axisProp, anim);
     }
 
-    private void OnTabSettingsClick(object sender, RoutedEventArgs e) => SwitchTab(showAbout: false);
-    private void OnTabAboutClick(object sender, RoutedEventArgs e) => SwitchTab(showAbout: true);
+    private void OnTabHudClick(object sender, RoutedEventArgs e) => SwitchTab(SettingsTab.Hud);
+    private void OnTabLanguagesClick(object sender, RoutedEventArgs e) => SwitchTab(SettingsTab.Languages);
+    private void OnTabAboutClick(object sender, RoutedEventArgs e) => SwitchTab(SettingsTab.About);
     private void OnMinimizeClick(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
     private void OnCloseToTrayClick(object sender, RoutedEventArgs e) => Hide();
 
@@ -471,6 +496,9 @@ public partial class SettingsWindow : Window
     private void OnUiLaoClick(object sender, RoutedEventArgs e) => UiLanguageChanged?.Invoke(UiLanguage.Lo);
     private void OnUiThaiClick(object sender, RoutedEventArgs e) => UiLanguageChanged?.Invoke(UiLanguage.Th);
     private void OnUiEngClick(object sender, RoutedEventArgs e) => UiLanguageChanged?.Invoke(UiLanguage.En);
+
+    private void OnSwitchingActiveClick(object sender, RoutedEventArgs e) =>
+        SwitchingEnabledChanged?.Invoke(SwitchingActiveToggle.IsChecked == true);
 
     private void OnStartWithWindowsClick(object sender, RoutedEventArgs e) =>
         StartWithWindowsChanged?.Invoke(StartWithWindowsToggle.IsChecked == true);

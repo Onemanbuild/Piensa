@@ -71,13 +71,13 @@ internal sealed class PiensaCoordinator : IDisposable
         }
     }
 
-    public void ShowSettings(bool openAboutTab = false)
+    public void ShowSettings(SettingsTab tab = SettingsTab.Hud)
     {
         _dispatcher.Invoke(() =>
         {
             SyncLayoutsFromWindows(force: true);
             RefreshSettingsAndTray();
-            _settingsWindow.SwitchTab(openAboutTab);
+            _settingsWindow.SwitchTab(tab, animate: false);
             if (!_settingsWindow.IsVisible)
             {
                 _settingsWindow.Show();
@@ -114,13 +114,14 @@ internal sealed class PiensaCoordinator : IDisposable
 
         _layoutProvider.ExternalLayoutChanged += OnExternalLayoutChanged;
 
-        _tray.OpenSettingsRequested += () => ShowSettings(openAboutTab: false);
-        _tray.OpenAboutRequested += () => ShowSettings(openAboutTab: true);
+        _tray.OpenSettingsRequested += () => ShowSettings(SettingsTab.Hud);
+        _tray.OpenAboutRequested += () => ShowSettings(SettingsTab.About);
         _tray.PreviewHudRequested += TriggerPreviewHud;
-        _tray.TogglePauseRequested += TogglePause;
+        _tray.TogglePauseRequested += () => SetPaused(!_isPaused);
         _tray.QuitRequested += () => _dispatcher.Invoke(() => System.Windows.Application.Current.Shutdown());
 
         _settingsWindow.PreviewHudRequested += TriggerPreviewHud;
+        _settingsWindow.SwitchingEnabledChanged += enabled => SetPaused(!enabled);
         _settingsWindow.ShortcutSelected += OnShortcutSelected;
         _settingsWindow.BeginCustomRecordingRequested += () =>
         {
@@ -269,9 +270,9 @@ internal sealed class PiensaCoordinator : IDisposable
         _hudWindow.ShowSnapshot(snapshot, _settings.GetHudDurationMs(), keepOpenForHold: false, _settings.HudLayout);
     }
 
-    private void TogglePause()
+    private void SetPaused(bool paused)
     {
-        _isPaused = !_isPaused;
+        _isPaused = paused;
         _hook.SetPaused(_isPaused);
         _layoutProvider.SetMonitoring(_settings.ShowOnExternalSwitch && !_isPaused);
         RefreshSettingsAndTray();
