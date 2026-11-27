@@ -7,6 +7,8 @@
     <SolidColorBrush x:Key="CardBorderBrush" Color="#160F172A"/>
     <SolidColorBrush x:Key="SubtleSurfaceBrush" Color="#EDF1F7"/>
     <SolidColorBrush x:Key="SubtleSurfaceHoverBrush" Color="#E2E8F2"/>
+    <SolidColorBrush x:Key="SegmentedActiveBackgroundBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="SegmentedActiveBorderBrush" Color="#1E0F172A"/>
     <SolidColorBrush x:Key="DividerBrush" Color="#120F172A"/>
 
     <!-- Stage & Hero Ambient Surfaces -->
@@ -19,13 +21,15 @@
     <!-- Typography -->
     <SolidColorBrush x:Key="PrimaryTextBrush" Color="#0F172A"/>
     <SolidColorBrush x:Key="SecondaryTextBrush" Color="#475569"/>
-    <SolidColorBrush x:Key="MutedTextBrush" Color="#7C8BA1"/>
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#64748B"/>
 
     <!-- Default Accent (overridden dynamically by PiensaCoordinator) -->
     <SolidColorBrush x:Key="AccentBrush" Color="#2563EB"/>
     <SolidColorBrush x:Key="AccentSecondaryBrush" Color="#0EA5E9"/>
     <SolidColorBrush x:Key="AccentHoverBrush" Color="#1D4ED8"/>
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#1D4ED8"/>
     <SolidColorBrush x:Key="AccentTintBrush" Color="#182563EB"/>
+    <SolidColorBrush x:Key="AccentBorderBrush" Color="#452563EB"/>
     <SolidColorBrush x:Key="AccentForegroundBrush" Color="#FFFFFF"/>
     <LinearGradientBrush x:Key="HudTileSelectedGradient" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#2563EB" Offset="0"/>

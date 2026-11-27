@@ -401,45 +401,87 @@ internal sealed class PiensaCoordinator : IDisposable
             Source = new Uri(targetSource, UriKind.Relative)
         });
 
-        var (primary, secondary, hover) = ResolveAccentPalette(isDark, preset, systemAccent);
+        var (primary, secondary, hover, text, border) = ResolveAccentPalette(isDark, preset, systemAccent);
         resources["AccentBrush"] = new SolidColorBrush(primary);
         resources["AccentSecondaryBrush"] = new SolidColorBrush(secondary);
         resources["AccentHoverBrush"] = new SolidColorBrush(hover);
-        resources["AccentTintBrush"] = new SolidColorBrush(Color.FromArgb((byte)(isDark ? 38 : 24), primary.R, primary.G, primary.B));
+        resources["AccentTextBrush"] = new SolidColorBrush(text);
+        resources["AccentBorderBrush"] = new SolidColorBrush(border);
+        var tintBase = isDark ? text : primary;
+        resources["AccentTintBrush"] = new SolidColorBrush(Color.FromArgb((byte)(isDark ? 40 : 24), tintBase.R, tintBase.G, tintBase.B));
         resources["HudTileSelectedGradient"] = new LinearGradientBrush(primary, secondary, new System.Windows.Point(0, 0), new System.Windows.Point(1, 1));
     }
 
-    private static (Color Primary, Color Secondary, Color Hover) ResolveAccentPalette(bool isDark, AccentPreset preset, Color systemAccent)
+    private static (Color Primary, Color Secondary, Color Hover, Color Text, Color Border) ResolveAccentPalette(bool isDark, AccentPreset preset, Color systemAccent)
     {
         return preset switch
         {
             AccentPreset.Indigo => isDark
-                ? (Color.FromRgb(0x81, 0x8C, 0xF8), Color.FromRgb(0x63, 0x66, 0xF1), Color.FromRgb(0xA5, 0xB4, 0xFC))
-                : (Color.FromRgb(0x4F, 0x46, 0xE5), Color.FromRgb(0x7C, 0x3A, 0xED), Color.FromRgb(0x43, 0x38, 0xCA)),
+                ? (Color.FromRgb(0x63, 0x66, 0xF1), Color.FromRgb(0x81, 0x8C, 0xF8), Color.FromRgb(0x81, 0x8C, 0xF8), Color.FromRgb(0xB4, 0xBF, 0xFF), Color.FromArgb(0x66, 0xB4, 0xBF, 0xFF))
+                : (Color.FromRgb(0x4F, 0x46, 0xE5), Color.FromRgb(0x7C, 0x3A, 0xED), Color.FromRgb(0x43, 0x38, 0xCA), Color.FromRgb(0x43, 0x38, 0xCA), Color.FromArgb(0x4D, 0x4F, 0x46, 0xE5)),
             AccentPreset.Emerald => isDark
-                ? (Color.FromRgb(0x10, 0xB9, 0x81), Color.FromRgb(0x06, 0xB6, 0xD4), Color.FromRgb(0x34, 0xD3, 0x99))
-                : (Color.FromRgb(0x05, 0x96, 0x69), Color.FromRgb(0x0D, 0x94, 0x88), Color.FromRgb(0x04, 0x78, 0x57)),
+                ? (Color.FromRgb(0x10, 0xB9, 0x81), Color.FromRgb(0x06, 0xB6, 0xD4), Color.FromRgb(0x34, 0xD3, 0x99), Color.FromRgb(0x4C, 0xE8, 0xAE), Color.FromArgb(0x66, 0x4C, 0xE8, 0xAE))
+                : (Color.FromRgb(0x05, 0x96, 0x69), Color.FromRgb(0x0D, 0x94, 0x88), Color.FromRgb(0x04, 0x78, 0x57), Color.FromRgb(0x04, 0x78, 0x57), Color.FromArgb(0x4D, 0x05, 0x96, 0x69)),
             AccentPreset.Rose => isDark
-                ? (Color.FromRgb(0xF4, 0x3F, 0x5E), Color.FromRgb(0xEC, 0x48, 0x99), Color.FromRgb(0xFB, 0x71, 0x85))
-                : (Color.FromRgb(0xE1, 0x1D, 0x48), Color.FromRgb(0xDB, 0x27, 0x77), Color.FromRgb(0xBE, 0x12, 0x3C)),
+                ? (Color.FromRgb(0xF4, 0x3F, 0x5E), Color.FromRgb(0xEC, 0x48, 0x99), Color.FromRgb(0xFB, 0x71, 0x85), Color.FromRgb(0xFF, 0x85, 0x9D), Color.FromArgb(0x66, 0xFF, 0x85, 0x9D))
+                : (Color.FromRgb(0xE1, 0x1D, 0x48), Color.FromRgb(0xDB, 0x27, 0x77), Color.FromRgb(0xBE, 0x12, 0x3C), Color.FromRgb(0xBE, 0x12, 0x3C), Color.FromArgb(0x4D, 0xE1, 0x1D, 0x48)),
             AccentPreset.System => DeriveGradientFromAccent(systemAccent, isDark),
             _ => isDark
-                ? (Color.FromRgb(0x25, 0x63, 0xEB), Color.FromRgb(0x0E, 0xA5, 0xE9), Color.FromRgb(0x3B, 0x82, 0xF6))
-                : (Color.FromRgb(0x25, 0x63, 0xEB), Color.FromRgb(0x02, 0x84, 0xC7), Color.FromRgb(0x1D, 0x4E, 0xD8))
+                ? (Color.FromRgb(0x25, 0x63, 0xEB), Color.FromRgb(0x0E, 0xA5, 0xE9), Color.FromRgb(0x3B, 0x82, 0xF6), Color.FromRgb(0x78, 0xB7, 0xFF), Color.FromArgb(0x66, 0x78, 0xB7, 0xFF))
+                : (Color.FromRgb(0x25, 0x63, 0xEB), Color.FromRgb(0x02, 0x84, 0xC7), Color.FromRgb(0x1D, 0x4E, 0xD8), Color.FromRgb(0x1D, 0x4E, 0xD8), Color.FromArgb(0x4D, 0x25, 0x63, 0xEB))
         };
     }
 
-    private static (Color Primary, Color Secondary, Color Hover) DeriveGradientFromAccent(Color baseColor, bool isDark)
+    private static (Color Primary, Color Secondary, Color Hover, Color Text, Color Border) DeriveGradientFromAccent(Color baseColor, bool isDark)
     {
         static byte ClampByte(int v) => (byte)Math.Clamp(v, 0, 255);
+        static double Luma(Color c) => 0.299 * c.R + 0.587 * c.G + 0.114 * c.B;
+        static Color Lerp(Color a, Color b, double t) => Color.FromRgb(
+            ClampByte((int)Math.Round(a.R + (b.R - a.R) * t)),
+            ClampByte((int)Math.Round(a.G + (b.G - a.G) * t)),
+            ClampByte((int)Math.Round(a.B + (b.B - a.B) * t)));
+
+        var white = Color.FromRgb(0xFF, 0xFF, 0xFF);
+        var darkInk = Color.FromRgb(0x0F, 0x17, 0x2A);
+
+        var primary = baseColor;
+        if (isDark && Luma(primary) < 105)
+        {
+            primary = Lerp(primary, white, 0.22);
+        }
+        if (isDark && Luma(primary) > 155)
+        {
+            primary = Lerp(primary, darkInk, 0.20);
+        }
+
         var secondary = Color.FromRgb(
-            ClampByte(baseColor.R + 28),
-            ClampByte(baseColor.G + 46),
-            ClampByte(baseColor.B + 32));
+            ClampByte(primary.R + 28),
+            ClampByte(primary.G + 46),
+            ClampByte(primary.B + 32));
+
         var hover = isDark
-            ? Color.FromRgb(ClampByte(baseColor.R + 22), ClampByte(baseColor.G + 22), ClampByte(baseColor.B + 22))
-            : Color.FromRgb(ClampByte(baseColor.R - 18), ClampByte(baseColor.G - 18), ClampByte(baseColor.B - 12));
-        return (baseColor, secondary, hover);
+            ? Lerp(primary, white, 0.18)
+            : Color.FromRgb(ClampByte(primary.R - 18), ClampByte(primary.G - 18), ClampByte(primary.B - 12));
+
+        Color text;
+        if (isDark)
+        {
+            text = Lerp(baseColor, white, 0.55);
+            if (Luma(text) < 182)
+            {
+                text = Lerp(baseColor, white, 0.78);
+            }
+        }
+        else
+        {
+            text = Luma(baseColor) > 130 ? Lerp(baseColor, darkInk, 0.35) : baseColor;
+        }
+
+        var border = isDark
+            ? Color.FromArgb(102, text.R, text.G, text.B)
+            : Color.FromArgb(80, primary.R, primary.G, primary.B);
+
+        return (primary, secondary, hover, text, border);
     }
 
     public void Dispose()
