@@ -39,16 +39,6 @@ internal static class TsfProfileSwitcher
             }
         }
 
-        uint threadId = NativeMethods.GetWindowThreadProcessId(foregroundHwnd, out _);
-        if (threadId != 0)
-        {
-            var gui = new NativeMethods.GUITHREADINFO { cbSize = Marshal.SizeOf<NativeMethods.GUITHREADINFO>() };
-            if (NativeMethods.GetGUIThreadInfo(threadId, ref gui) && gui.hwndFocus != nint.Zero)
-            {
-                return gui.hwndFocus;
-            }
-        }
-
         return foregroundHwnd;
     }
 
@@ -62,14 +52,7 @@ internal static class TsfProfileSwitcher
 
         nint target = ResolveTargetWindow(fg);
         nint hklParam = unchecked((nint)(long)targetHkl);
-
-        bool posted = NativeMethods.PostMessage(target, NativeMethods.WM_INPUTLANGCHANGEREQUEST, nint.Zero, hklParam);
-        if (target != fg)
-        {
-            NativeMethods.PostMessage(fg, NativeMethods.WM_INPUTLANGCHANGEREQUEST, nint.Zero, hklParam);
-        }
-
-        return posted;
+        return NativeMethods.PostMessage(target, NativeMethods.WM_INPUTLANGCHANGEREQUEST, nint.Zero, hklParam);
     }
 
     public static void SendSyntheticCapsLockToggle()

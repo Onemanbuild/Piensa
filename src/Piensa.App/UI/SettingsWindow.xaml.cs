@@ -1,6 +1,9 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using Piensa.App.Interop;
 using Piensa.Core.Models;
 using Piensa.Core.Services;
@@ -16,11 +19,37 @@ public sealed record LanguageToggleItem(
     bool IsEnabled,
     bool CanToggle);
 
-public sealed record MiniHudTileViewModel(
-    int Index,
-    string BadgeCode,
-    string NativeName,
-    bool IsSelected);
+public sealed class MiniHudTileViewModel : INotifyPropertyChanged
+{
+    private bool _isSelected;
+
+    public int Index { get; }
+    public string Id { get; }
+    public string BadgeCode { get; }
+    public string NativeName { get; }
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected == value) return;
+            _isSelected = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(IsSelected)));
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    public MiniHudTileViewModel(int index, string id, string badgeCode, string nativeName, bool isSelected)
+    {
+        Index = index;
+        Id = id;
+        BadgeCode = badgeCode;
+        NativeName = nativeName;
+        _isSelected = isSelected;
+    }
+}
 
 public partial class SettingsWindow : Window
 {
@@ -28,7 +57,11 @@ public partial class SettingsWindow : Window
     private const string ReleasesUrl = "https://github.com/Onemanbuild/Piensa/releases";
     private const string IssuesUrl = "https://github.com/Onemanbuild/Piensa/issues";
 
+    private const double MiniVerticalRowPitch = 34.0;   // 31px height + 1.5px top + 1.5px bottom margin
+    private const double MiniHorizontalTilePitch = 82.0; // 76px width + 3px left + 3px right margin
+
     private readonly LocalizationService _localization;
+    private readonly ObservableCollection<MiniHudTileViewModel> _previewTiles = [];
     private List<KeyboardLayoutInfo> _previewLayouts = [];
     private int _previewSelectedIndex;
     private bool _allowClose;
@@ -51,6 +84,10 @@ public partial class SettingsWindow : Window
     {
         _localization = localization;
         InitializeComponent();
+        VerticalPreviewTilesList.ItemsSource = _previewTiles;
+        LivePreviewTilesList.ItemsSource = _previewTiles;
+        HorizontalPreviewBackplates.ItemsSource = _previewTiles;
+
         _localization.LanguageChanged += (_, _) => Dispatcher.Invoke(ApplyLocalization);
         ApplyLocalization();
     }
@@ -61,12 +98,39 @@ public partial class SettingsWindow : Window
         Close();
     }
 
-    public void SwitchTab(bool showAbout)
+    public void SwitchTab(bool showAbout, bool animate = true)
     {
         TabSettingsRadio.IsChecked = !showAbout;
         TabAboutRadio.IsChecked = showAbout;
-        SettingsPanel.Visibility = showAbout ? Visibility.Collapsed : Visibility.Visible;
-        AboutPanel.Visibility = showAbout ? Visibility.Visible : Visibility.Collapsed;
+
+        var incoming = showAbout ? AboutPanel : SettingsPanel;
+        var outgoing = showAbout ? SettingsPanel : AboutPanel;
+        var slide = showAbout ? AboutPanelSlide : SettingsPanelSlide;
+
+        if (incoming.Visibility == Visibility.Visible && outgoing.Visibility == Visibility.Collapsed)
+        {
+            return;
+        }
+
+        outgoing.Visibility = Visibility.Collapsed;
+        incoming.Visibility = Visibility.Visible;
+
+        if (!animate || !IsVisible)
+        {
+            incoming.BeginAnimation(OpacityProperty, null);
+            slide.BeginAnimation(TranslateTransform.YProperty, null);
+            incoming.Opacity = 1;
+            slide.Y = 0;
+            return;
+        }
+
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        var fade = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(150)) { EasingFunction = ease };
+        var move = new DoubleAnimation(6, 0, TimeSpan.FromMilliseconds(150)) { EasingFunction = ease };
+        Timeline.SetDesiredFrameRate(fade, 120);
+        Timeline.SetDesiredFrameRate(move, 120);
+        incoming.BeginAnimation(OpacityProperty, fade);
+        slide.BeginAnimation(TranslateTransform.YProperty, move);
     }
 
     protected override void OnSourceInitialized(EventArgs e)
@@ -124,7 +188,7 @@ public partial class SettingsWindow : Window
         {
             _previewSelectedIndex = _previewLayouts.Count > 1 ? 1 : 0;
         }
-        RefreshMiniPreviewTiles();
+        RefreshMiniPreviewTiles(animate: false);
 
         // Shortcut presets
         PresetCapsLock.IsChecked = settings.Shortcut.Preset == ShortcutPreset.CapsLock;
@@ -151,7 +215,7 @@ public partial class SettingsWindow : Window
         LanguagesItemsControl.ItemsSource = items;
         DetectedCountText.Text = _localization.Format("DetectedCountFmt", installedLayouts.Count);
 
-        // Theme, Accent, Speed, UI Lang
+        // Theme, Accent, Layout, Speed, UI Lang
         ThemeSystemRadio.IsChecked = settings.Theme == ThemeMode.System;
         ThemeLightRadio.IsChecked = settings.Theme == ThemeMode.Light;
         ThemeDarkRadio.IsChecked = settings.Theme == ThemeMode.Dark;
@@ -177,11 +241,11 @@ public partial class SettingsWindow : Window
         ShowExternalSwitchToggle.IsChecked = settings.ShowOnExternalSwitch;
     }
 
-    public void SetPreviewHighlight(int index)
+    public void SetPreviewHighlight(int index, bool animate = true)
     {
         if (_previewLayouts.Count == 0) return;
         _previewSelectedIndex = Math.Clamp(index, 0, _previewLayouts.Count - 1);
-        RefreshMiniPreviewTiles();
+        RefreshMiniPreviewTiles(animate);
     }
 
     public void ShowRecordingPrompt()
@@ -284,16 +348,58 @@ public partial class SettingsWindow : Window
         CreditRuntimeValueText.Text = _localization.Get("CreditRuntimeValue");
     }
 
-    private void RefreshMiniPreviewTiles()
+    private void RefreshMiniPreviewTiles(bool animate)
     {
-        var list = new List<MiniHudTileViewModel>(_previewLayouts.Count);
-        for (int i = 0; i < _previewLayouts.Count; i++)
+        bool sameOrder = _previewTiles.Count == _previewLayouts.Count;
+        if (sameOrder)
         {
-            var l = _previewLayouts[i];
-            list.Add(new MiniHudTileViewModel(i, l.BadgeCode, l.NativeName, i == _previewSelectedIndex));
+            for (int i = 0; i < _previewLayouts.Count; i++)
+            {
+                if (!string.Equals(_previewTiles[i].Id, _previewLayouts[i].Id, StringComparison.OrdinalIgnoreCase))
+                {
+                    sameOrder = false;
+                    break;
+                }
+            }
         }
-        LivePreviewTilesList.ItemsSource = list;
-        VerticalPreviewTilesList.ItemsSource = list;
+
+        if (sameOrder)
+        {
+            for (int i = 0; i < _previewTiles.Count; i++)
+            {
+                _previewTiles[i].IsSelected = i == _previewSelectedIndex;
+            }
+        }
+        else
+        {
+            _previewTiles.Clear();
+            for (int i = 0; i < _previewLayouts.Count; i++)
+            {
+                var l = _previewLayouts[i];
+                _previewTiles.Add(new MiniHudTileViewModel(i, l.Id, l.BadgeCode, l.NativeName, i == _previewSelectedIndex));
+            }
+        }
+
+        bool shouldAnimate = animate && IsVisible;
+        SlideMiniPill(MiniVerticalPillTransform, TranslateTransform.YProperty, _previewSelectedIndex * MiniVerticalRowPitch, shouldAnimate);
+        SlideMiniPill(MiniHorizontalPillTransform, TranslateTransform.XProperty, _previewSelectedIndex * MiniHorizontalTilePitch, shouldAnimate);
+    }
+
+    private static void SlideMiniPill(TranslateTransform transform, DependencyProperty axisProp, double offset, bool animate)
+    {
+        if (!animate)
+        {
+            transform.BeginAnimation(axisProp, null);
+            transform.SetValue(axisProp, offset);
+            return;
+        }
+
+        var anim = new DoubleAnimation(offset, TimeSpan.FromMilliseconds(145))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        Timeline.SetDesiredFrameRate(anim, 120);
+        transform.BeginAnimation(axisProp, anim);
     }
 
     private void OnTabSettingsClick(object sender, RoutedEventArgs e) => SwitchTab(showAbout: false);
@@ -307,7 +413,7 @@ public partial class SettingsWindow : Window
     {
         if (sender is Button { Tag: int idx })
         {
-            SetPreviewHighlight(idx);
+            SetPreviewHighlight(idx, animate: true);
         }
     }
 

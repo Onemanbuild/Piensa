@@ -5,12 +5,14 @@ using Piensa.Core.Services;
 namespace Piensa.App.Interop;
 
 /// <summary>
-/// Enumerates installed Windows keyboard layouts and observes external foreground layout switches.
+/// Enumerates installed Windows keyboard layouts and observes external foreground layout switches
+/// with a post-switch cooldown so Piensa switches never race with polling.
 /// </summary>
 internal sealed class WindowsLayoutProvider : IDisposable
 {
     private readonly DispatcherTimer _pollTimer;
     private string? _lastObservedLayoutId;
+    private long _suppressUntilTickMs;
 
     public event Action<string>? ExternalLayoutChanged;
 
@@ -39,9 +41,10 @@ internal sealed class WindowsLayoutProvider : IDisposable
         }
     }
 
-    public void SuppressNextObservation(string activeLayoutId)
+    public void SuppressObservationsFor(string activeLayoutId, int cooldownMs = 650)
     {
         _lastObservedLayoutId = activeLayoutId;
+        _suppressUntilTickMs = Environment.TickCount64 + cooldownMs;
     }
 
     public IReadOnlyList<KeyboardLayoutInfo> GetInstalledLayouts()
@@ -98,6 +101,11 @@ internal sealed class WindowsLayoutProvider : IDisposable
 
     private void OnPollTick(object? sender, EventArgs e)
     {
+        if (Environment.TickCount64 < _suppressUntilTickMs)
+        {
+            return;
+        }
+
         string current = GetForegroundLayoutId();
         if (string.IsNullOrEmpty(current) || string.Equals(current, _lastObservedLayoutId, StringComparison.OrdinalIgnoreCase))
         {

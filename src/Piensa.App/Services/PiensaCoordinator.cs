@@ -13,6 +13,8 @@ namespace Piensa.App.Services;
 /// </summary>
 internal sealed class PiensaCoordinator : IDisposable
 {
+    private const long LayoutCacheRefreshMs = 5000;
+
     private readonly Dispatcher _dispatcher;
     private readonly SettingsStore _settingsStore;
     private readonly AppSettings _settings;
@@ -28,6 +30,7 @@ internal sealed class PiensaCoordinator : IDisposable
 
     private bool _isPaused;
     private int _previewIndex;
+    private long _lastLayoutSyncTickMs;
 
     public PiensaCoordinator(Dispatcher dispatcher)
     {
@@ -52,7 +55,10 @@ internal sealed class PiensaCoordinator : IDisposable
         _themeService.SetMode(_settings.Theme);
         ApplyThemeAndAccent(_themeService.IsDarkActive, _settings.Accent, _themeService.AccentColor);
 
-        SyncLayoutsFromWindows();
+        SyncLayoutsFromWindows(force: true);
+        _hudWindow.Prewarm(_engine.EnabledLayouts, _settings.HudLayout);
+
+        _hook.ShouldNotifyTypingActivity = () => _engine.IsSessionActive && !_engine.IsHoldSessionActive;
         _hook.UpdateBinding(_settings.Shortcut, _settings.CapsLockHoldMs);
         _hook.Install();
 
@@ -69,7 +75,7 @@ internal sealed class PiensaCoordinator : IDisposable
     {
         _dispatcher.Invoke(() =>
         {
-            SyncLayoutsFromWindows();
+            SyncLayoutsFromWindows(force: true);
             RefreshSettingsAndTray();
             _settingsWindow.SwitchTab(openAboutTab);
             if (!_settingsWindow.IsVisible)
@@ -101,6 +107,7 @@ internal sealed class PiensaCoordinator : IDisposable
         _hook.HoldStepRequested += OnHoldStepRequested;
         _hook.HoldCommitRequested += OnHoldCommitRequested;
         _hook.HoldCancelRequested += OnHoldCancelRequested;
+        _hook.TypingActivityDetected += OnTypingActivityDetected;
         _hook.CapsLockHoldToggled += OnCapsLockHoldToggled;
         _hook.CustomShortcutCaptured += OnCustomShortcutCaptured;
         _hook.RecordingCancelled += () => RefreshSettingsAndTray();
@@ -167,15 +174,16 @@ internal sealed class PiensaCoordinator : IDisposable
     {
         if (!_engine.IsSessionActive)
         {
-            SyncLayoutsFromWindows();
+            SyncLayoutsFromWindows(force: false);
         }
 
         var action = _engine.TriggerStepImmediate();
         if (action is null) return;
 
+        // Commit OS layout switch immediately first for zero perceived typing lag
         if (action.CommitNow)
         {
-            _layoutProvider.SuppressNextObservation(action.TargetLayout.Id);
+            _layoutProvider.SuppressObservationsFor(action.TargetLayout.Id);
             TsfProfileSwitcher.SwitchForegroundLayout(action.TargetLayout.Hkl);
         }
 
@@ -183,11 +191,22 @@ internal sealed class PiensaCoordinator : IDisposable
         _tray.UpdateState(_isPaused, action.TargetLayout.BadgeCode);
     }
 
+    private void OnTypingActivityDetected()
+    {
+        if (!_engine.IsSessionActive || _engine.IsHoldSessionActive)
+        {
+            return;
+        }
+
+        _engine.EndSession();
+        _hudWindow.HideAnimated(fast: true);
+    }
+
     private void OnHoldStepRequested()
     {
         if (!_engine.IsHoldSessionActive)
         {
-            SyncLayoutsFromWindows();
+            SyncLayoutsFromWindows(force: false);
         }
 
         var action = _engine.BeginOrStepHoldSelection();
@@ -201,7 +220,7 @@ internal sealed class PiensaCoordinator : IDisposable
         var target = _engine.CommitHoldSelection();
         if (target is not null)
         {
-            _layoutProvider.SuppressNextObservation(target.Id);
+            _layoutProvider.SuppressObservationsFor(target.Id);
             TsfProfileSwitcher.SwitchForegroundLayout(target.Hkl);
             _tray.UpdateState(_isPaused, target.BadgeCode);
         }
@@ -211,7 +230,7 @@ internal sealed class PiensaCoordinator : IDisposable
     private void OnHoldCancelRequested()
     {
         _engine.CancelHoldSelection();
-        _hudWindow.HideAnimated();
+        _hudWindow.HideAnimated(fast: true);
     }
 
     private void OnCapsLockHoldToggled(bool isCapsOn)
@@ -224,7 +243,7 @@ internal sealed class PiensaCoordinator : IDisposable
             BannerSubtitle: _localization.Get("CapsLockStatusSub"),
             IsBannerActive: true);
 
-        _hudWindow.ShowSnapshot(banner, durationMs: 750, keepOpenForHold: false);
+        _hudWindow.ShowSnapshot(banner, durationMs: 750, keepOpenForHold: false, _settings.HudLayout);
     }
 
     private void OnExternalLayoutChanged(string newLayoutId)
@@ -242,7 +261,7 @@ internal sealed class PiensaCoordinator : IDisposable
 
     private void TriggerPreviewHud()
     {
-        SyncLayoutsFromWindows();
+        SyncLayoutsFromWindows(force: true);
         int count = Math.Max(1, _engine.EnabledLayouts.Count);
         _previewIndex = (_previewIndex + 1) % count;
         var snapshot = _engine.CreatePreviewSnapshot(_previewIndex);
@@ -295,8 +314,18 @@ internal sealed class PiensaCoordinator : IDisposable
         }
     }
 
-    private void SyncLayoutsFromWindows()
+    private void SyncLayoutsFromWindows(bool force)
     {
+        long now = Environment.TickCount64;
+        if (!force && _engine.InstalledLayouts.Count > 0 && (now - _lastLayoutSyncTickMs) < LayoutCacheRefreshMs)
+        {
+            // Fast path: only align active foreground layout if it differs
+            string fastActive = _layoutProvider.GetForegroundLayoutId();
+            _engine.OnExternalLayoutChanged(fastActive);
+            return;
+        }
+
+        _lastLayoutSyncTickMs = now;
         var installed = _layoutProvider.GetInstalledLayouts();
         string activeId = _layoutProvider.GetForegroundLayoutId();
         var sanitized = _engine.SyncInstalledLayouts(installed, activeId, _settings.DisabledLayoutIds);
@@ -368,11 +397,24 @@ internal sealed class PiensaCoordinator : IDisposable
             AccentPreset.Rose => isDark
                 ? (Color.FromRgb(0xF4, 0x3F, 0x5E), Color.FromRgb(0xEC, 0x48, 0x99), Color.FromRgb(0xFB, 0x71, 0x85))
                 : (Color.FromRgb(0xE1, 0x1D, 0x48), Color.FromRgb(0xDB, 0x27, 0x77), Color.FromRgb(0xBE, 0x12, 0x3C)),
-            AccentPreset.System => (systemAccent, systemAccent, systemAccent),
+            AccentPreset.System => DeriveGradientFromAccent(systemAccent, isDark),
             _ => isDark
                 ? (Color.FromRgb(0x25, 0x63, 0xEB), Color.FromRgb(0x0E, 0xA5, 0xE9), Color.FromRgb(0x3B, 0x82, 0xF6))
                 : (Color.FromRgb(0x25, 0x63, 0xEB), Color.FromRgb(0x02, 0x84, 0xC7), Color.FromRgb(0x1D, 0x4E, 0xD8))
         };
+    }
+
+    private static (Color Primary, Color Secondary, Color Hover) DeriveGradientFromAccent(Color baseColor, bool isDark)
+    {
+        static byte ClampByte(int v) => (byte)Math.Clamp(v, 0, 255);
+        var secondary = Color.FromRgb(
+            ClampByte(baseColor.R + 28),
+            ClampByte(baseColor.G + 46),
+            ClampByte(baseColor.B + 32));
+        var hover = isDark
+            ? Color.FromRgb(ClampByte(baseColor.R + 22), ClampByte(baseColor.G + 22), ClampByte(baseColor.B + 22))
+            : Color.FromRgb(ClampByte(baseColor.R - 18), ClampByte(baseColor.G - 18), ClampByte(baseColor.B - 12));
+        return (baseColor, secondary, hover);
     }
 
     public void Dispose()

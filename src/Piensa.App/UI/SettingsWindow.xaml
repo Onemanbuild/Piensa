@@ -119,6 +119,9 @@
 
                     <!-- TAB 1: SETTINGS -->
                     <StackPanel x:Name="SettingsPanel" Visibility="Visible">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform x:Name="SettingsPanelSlide" Y="0"/>
+                        </StackPanel.RenderTransform>
 
                         <!-- Hero Live HUD Stage -->
                         <Border Background="{DynamicResource StageBackgroundBrush}"
@@ -173,88 +176,97 @@
                                             BorderThickness="1"
                                             CornerRadius="16"
                                             Padding="7,6">
-                                        <Border.Effect>
-                                            <DropShadowEffect BlurRadius="22" ShadowDepth="5" Direction="270" Opacity="0.32" Color="{DynamicResource HudShadowColor}"/>
-                                        </Border.Effect>
-                                        <ItemsControl x:Name="VerticalPreviewTilesList">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <StackPanel Orientation="Vertical"/>
-                                                </ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Button Tag="{Binding Index}"
-                                                            Click="OnPreviewTileClick"
-                                                            Cursor="Hand"
-                                                            BorderThickness="0"
-                                                            Background="Transparent"
-                                                            Padding="0">
-                                                        <Button.Template>
-                                                            <ControlTemplate TargetType="Button">
-                                                                <Border x:Name="MiniRow"
-                                                                        Height="31"
-                                                                        Margin="0,1.5"
-                                                                        Padding="7,0,10,0"
-                                                                        CornerRadius="9"
-                                                                        Background="Transparent">
-                                                                    <Grid>
-                                                                        <Grid.ColumnDefinitions>
-                                                                            <ColumnDefinition Width="Auto"/>
-                                                                            <ColumnDefinition Width="*"/>
-                                                                            <ColumnDefinition Width="Auto"/>
-                                                                        </Grid.ColumnDefinitions>
-                                                                        <Border x:Name="MiniRowBadgeBorder"
-                                                                                Grid.Column="0"
-                                                                                Width="28"
-                                                                                Height="20"
-                                                                                CornerRadius="6"
-                                                                                Background="{DynamicResource HudTileBackgroundBrush}">
-                                                                            <TextBlock x:Name="MiniRowBadge"
-                                                                                       Text="{Binding BadgeCode}"
-                                                                                       FontSize="10.5"
-                                                                                       FontWeight="Bold"
-                                                                                       HorizontalAlignment="Center"
+                                        <Grid>
+                                            <Border x:Name="MiniVerticalActivePill"
+                                                    Height="31"
+                                                    Margin="0,1.5"
+                                                    VerticalAlignment="Top"
+                                                    CornerRadius="9"
+                                                    Background="{DynamicResource HudTileSelectedGradient}">
+                                                <Border.RenderTransform>
+                                                    <TranslateTransform x:Name="MiniVerticalPillTransform" Y="0"/>
+                                                </Border.RenderTransform>
+                                            </Border>
+
+                                            <ItemsControl x:Name="VerticalPreviewTilesList">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Vertical"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Tag="{Binding Index}"
+                                                                Click="OnPreviewTileClick"
+                                                                Cursor="Hand"
+                                                                BorderThickness="0"
+                                                                Background="Transparent"
+                                                                Padding="0">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border x:Name="MiniRow"
+                                                                            Height="31"
+                                                                            Margin="0,1.5"
+                                                                            Padding="7,0,10,0"
+                                                                            CornerRadius="9"
+                                                                            Background="Transparent">
+                                                                        <Grid>
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                                <ColumnDefinition Width="*"/>
+                                                                                <ColumnDefinition Width="Auto"/>
+                                                                            </Grid.ColumnDefinitions>
+                                                                            <Border x:Name="MiniRowBadgeBorder"
+                                                                                    Grid.Column="0"
+                                                                                    Width="28"
+                                                                                    Height="20"
+                                                                                    CornerRadius="6"
+                                                                                    Background="{DynamicResource HudTileBackgroundBrush}">
+                                                                                <TextBlock x:Name="MiniRowBadge"
+                                                                                           Text="{Binding BadgeCode}"
+                                                                                           FontSize="10.5"
+                                                                                           FontWeight="Bold"
+                                                                                           HorizontalAlignment="Center"
+                                                                                           VerticalAlignment="Center"
+                                                                                           Foreground="{DynamicResource AccentBrush}"/>
+                                                                            </Border>
+                                                                            <TextBlock x:Name="MiniRowNative"
+                                                                                       Grid.Column="1"
+                                                                                       Text="{Binding NativeName}"
+                                                                                       FontSize="12"
+                                                                                       FontWeight="SemiBold"
+                                                                                       Margin="9,0,8,0"
                                                                                        VerticalAlignment="Center"
-                                                                                       Foreground="{DynamicResource AccentBrush}"/>
-                                                                        </Border>
-                                                                        <TextBlock x:Name="MiniRowNative"
-                                                                                   Grid.Column="1"
-                                                                                   Text="{Binding NativeName}"
-                                                                                   FontSize="12"
-                                                                                   FontWeight="SemiBold"
-                                                                                   Margin="9,0,8,0"
-                                                                                   VerticalAlignment="Center"
-                                                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                                                        <Path x:Name="MiniRowCheck"
-                                                                              Grid.Column="2"
-                                                                              Data="M 1,4.5 L 3.8,7.3 L 9,1.2"
-                                                                              Stroke="#FFFFFF"
-                                                                              StrokeThickness="1.7"
-                                                                              StrokeStartLineCap="Round"
-                                                                              StrokeEndLineCap="Round"
-                                                                              StrokeLineJoin="Round"
-                                                                              Width="10"
-                                                                              Height="9"
-                                                                              VerticalAlignment="Center"
-                                                                              Visibility="Collapsed"/>
-                                                                    </Grid>
-                                                                </Border>
-                                                                <ControlTemplate.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                                        <Setter TargetName="MiniRow" Property="Background" Value="{DynamicResource HudTileSelectedGradient}"/>
-                                                                        <Setter TargetName="MiniRowBadgeBorder" Property="Background" Value="#2EFFFFFF"/>
-                                                                        <Setter TargetName="MiniRowBadge" Property="Foreground" Value="#FFFFFF"/>
-                                                                        <Setter TargetName="MiniRowNative" Property="Foreground" Value="#FFFFFF"/>
-                                                                        <Setter TargetName="MiniRowCheck" Property="Visibility" Value="Visible"/>
-                                                                    </DataTrigger>
-                                                                </ControlTemplate.Triggers>
-                                                            </ControlTemplate>
-                                                        </Button.Template>
-                                                    </Button>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
+                                                                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                                                            <Path x:Name="MiniRowCheck"
+                                                                                  Grid.Column="2"
+                                                                                  Data="M 1,4.5 L 3.8,7.3 L 9,1.2"
+                                                                                  Stroke="#FFFFFF"
+                                                                                  StrokeThickness="1.7"
+                                                                                  StrokeStartLineCap="Round"
+                                                                                  StrokeEndLineCap="Round"
+                                                                                  StrokeLineJoin="Round"
+                                                                                  Width="10"
+                                                                                  Height="9"
+                                                                                  VerticalAlignment="Center"
+                                                                                  Visibility="Collapsed"/>
+                                                                        </Grid>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                            <Setter TargetName="MiniRowBadgeBorder" Property="Background" Value="#2EFFFFFF"/>
+                                                                            <Setter TargetName="MiniRowBadge" Property="Foreground" Value="#FFFFFF"/>
+                                                                            <Setter TargetName="MiniRowNative" Property="Foreground" Value="#FFFFFF"/>
+                                                                            <Setter TargetName="MiniRowCheck" Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Grid>
                                     </Border>
                                 </Grid>
 
@@ -288,72 +300,96 @@
                                             CornerRadius="20"
                                             Padding="10,8"
                                             Margin="0,0,0,2">
-                                        <Border.Effect>
-                                            <DropShadowEffect BlurRadius="22" ShadowDepth="5" Direction="270" Opacity="0.32" Color="{DynamicResource HudShadowColor}"/>
-                                        </Border.Effect>
-                                        <ItemsControl x:Name="LivePreviewTilesList">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <StackPanel Orientation="Horizontal"/>
-                                                </ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Button Tag="{Binding Index}"
-                                                            Click="OnPreviewTileClick"
-                                                            Cursor="Hand"
-                                                            BorderThickness="0"
-                                                            Background="Transparent"
-                                                            Padding="0">
-                                                        <Button.Template>
-                                                            <ControlTemplate TargetType="Button">
-                                                                <Border x:Name="MiniTile"
-                                                                        MinWidth="76"
-                                                                        Height="58"
-                                                                        Margin="3,0"
-                                                                        Padding="10,6"
-                                                                        CornerRadius="13"
-                                                                        Background="{DynamicResource HudTileBackgroundBrush}">
-                                                                    <Grid>
-                                                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,2">
-                                                                            <TextBlock x:Name="MiniBadge"
-                                                                                       Text="{Binding BadgeCode}"
-                                                                                       FontSize="16.5"
-                                                                                       FontWeight="Bold"
-                                                                                       HorizontalAlignment="Center"
-                                                                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                                                            <TextBlock x:Name="MiniNative"
-                                                                                       Text="{Binding NativeName}"
-                                                                                       FontSize="11.5"
-                                                                                       FontWeight="Medium"
-                                                                                       Margin="0,1,0,0"
-                                                                                       HorizontalAlignment="Center"
-                                                                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                                                        </StackPanel>
-                                                                        <Border x:Name="MiniBar"
-                                                                                Width="16"
-                                                                                Height="2.6"
-                                                                                CornerRadius="1.3"
-                                                                                Background="#B8FFFFFF"
-                                                                                VerticalAlignment="Bottom"
-                                                                                HorizontalAlignment="Center"
-                                                                                Visibility="Collapsed"/>
-                                                                    </Grid>
-                                                                </Border>
-                                                                <ControlTemplate.Triggers>
-                                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                                                        <Setter TargetName="MiniTile" Property="Background" Value="{DynamicResource HudTileSelectedGradient}"/>
-                                                                        <Setter TargetName="MiniBadge" Property="Foreground" Value="{DynamicResource HudTileSelectedTextBrush}"/>
-                                                                        <Setter TargetName="MiniNative" Property="Foreground" Value="{DynamicResource HudTileSelectedSubtextBrush}"/>
-                                                                        <Setter TargetName="MiniBar" Property="Visibility" Value="Visible"/>
-                                                                    </DataTrigger>
-                                                                </ControlTemplate.Triggers>
-                                                            </ControlTemplate>
-                                                        </Button.Template>
-                                                    </Button>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
+                                        <Grid>
+                                            <ItemsControl x:Name="HorizontalPreviewBackplates">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Width="76" Height="58" Margin="3,0" CornerRadius="13" Background="{DynamicResource HudTileBackgroundBrush}"/>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <Border x:Name="MiniHorizontalActivePill"
+                                                    Width="76"
+                                                    Height="58"
+                                                    Margin="3,0"
+                                                    HorizontalAlignment="Left"
+                                                    VerticalAlignment="Center"
+                                                    CornerRadius="13"
+                                                    Background="{DynamicResource HudTileSelectedGradient}">
+                                                <Border.RenderTransform>
+                                                    <TranslateTransform x:Name="MiniHorizontalPillTransform" X="0"/>
+                                                </Border.RenderTransform>
+                                            </Border>
+
+                                            <ItemsControl x:Name="LivePreviewTilesList">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal"/>
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Tag="{Binding Index}"
+                                                                Click="OnPreviewTileClick"
+                                                                Cursor="Hand"
+                                                                BorderThickness="0"
+                                                                Background="Transparent"
+                                                                Padding="0">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border x:Name="MiniTile"
+                                                                            Width="76"
+                                                                            Height="58"
+                                                                            Margin="3,0"
+                                                                            Padding="8,6"
+                                                                            CornerRadius="13"
+                                                                            Background="Transparent">
+                                                                        <Grid>
+                                                                            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,2">
+                                                                                <TextBlock x:Name="MiniBadge"
+                                                                                           Text="{Binding BadgeCode}"
+                                                                                           FontSize="16.5"
+                                                                                           FontWeight="Bold"
+                                                                                           HorizontalAlignment="Center"
+                                                                                           Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                                                                <TextBlock x:Name="MiniNative"
+                                                                                           Text="{Binding NativeName}"
+                                                                                           FontSize="11.5"
+                                                                                           FontWeight="Medium"
+                                                                                           Margin="0,1,0,0"
+                                                                                           HorizontalAlignment="Center"
+                                                                                           Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                                                            </StackPanel>
+                                                                            <Border x:Name="MiniBar"
+                                                                                    Width="16"
+                                                                                    Height="2.6"
+                                                                                    CornerRadius="1.3"
+                                                                                    Background="#B8FFFFFF"
+                                                                                    VerticalAlignment="Bottom"
+                                                                                    HorizontalAlignment="Center"
+                                                                                    Visibility="Collapsed"/>
+                                                                        </Grid>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                                            <Setter TargetName="MiniBadge" Property="Foreground" Value="{DynamicResource HudTileSelectedTextBrush}"/>
+                                                                            <Setter TargetName="MiniNative" Property="Foreground" Value="{DynamicResource HudTileSelectedSubtextBrush}"/>
+                                                                            <Setter TargetName="MiniBar" Property="Visibility" Value="Visible"/>
+                                                                        </DataTrigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </Grid>
                                     </Border>
                                 </StackPanel>
                             </Grid>
@@ -683,6 +719,9 @@
 
                     <!-- TAB 2: ABOUT & CREDITS -->
                     <StackPanel x:Name="AboutPanel" Visibility="Collapsed">
+                        <StackPanel.RenderTransform>
+                            <TranslateTransform x:Name="AboutPanelSlide" Y="0"/>
+                        </StackPanel.RenderTransform>
 
                         <!-- Brand Hero -->
                         <Border Background="{DynamicResource StageBackgroundBrush}"

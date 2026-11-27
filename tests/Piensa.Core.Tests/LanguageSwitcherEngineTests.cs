@@ -63,6 +63,24 @@ public sealed class LanguageSwitcherEngineTests
     }
 
     [Fact]
+    public void TypingEndsImmediateSession_SoNextTapBouncesBetweenTwoMostRecentLanguages()
+    {
+        var engine = new LanguageSwitcherEngine();
+        engine.SyncInstalledLayouts([En, Th, La, Zh], activeLayoutId: En.Id, disabledIds: []);
+
+        // Quick tap 1: EN -> TH (session still open while HUD shows)
+        var s1 = engine.TriggerStepImmediate();
+        Assert.Equal(Th.Id, s1!.TargetLayout.Id);
+
+        // User starts typing immediately -> ends session and commits TH as MRU[0], EN as MRU[1]
+        engine.EndSession();
+
+        // Next quick tap while user types in TH -> MUST bounce right back to EN (not jump to LA!)
+        var s2 = engine.TriggerStepImmediate();
+        Assert.Equal(En.Id, s2!.TargetLayout.Id);
+    }
+
+    [Fact]
     public void HoldSelection_DefersCommitUntilRelease_AndSupportsEscCancel()
     {
         var engine = new LanguageSwitcherEngine();

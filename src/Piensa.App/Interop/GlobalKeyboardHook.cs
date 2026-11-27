@@ -7,8 +7,8 @@ using Piensa.Core.Services;
 namespace Piensa.App.Interop;
 
 /// <summary>
-/// Low-level WH_KEYBOARD_LL hook supporting Smart Caps Lock, single-key shortcuts,
-/// modifier-hold HUD selection, Esc cancellation, and custom shortcut recording.
+/// Low-level WH_KEYBOARD_LL hook supporting Smart Caps Lock, single-key shortcuts with repeat guard,
+/// typing-aware MRU commit, modifier-hold HUD selection, Esc cancellation, and custom shortcut recording.
 /// </summary>
 internal sealed class GlobalKeyboardHook : IDisposable
 {
@@ -21,16 +21,20 @@ internal sealed class GlobalKeyboardHook : IDisposable
     private ShortcutBinding _binding = ShortcutBinding.CapsLockPreset;
     private bool _isPaused;
     private bool _isRecording;
+    private bool _isSingleKeyDown;
 
     // Hold-selection state for modifier combos
     private bool _modifierHoldSessionActive;
     private bool _modifierComboArmed;
     private bool _otherKeyPressedDuringMods;
 
+    public Func<bool>? ShouldNotifyTypingActivity { get; set; }
+
     public event Action? ImmediateStepRequested;
     public event Action? HoldStepRequested;
     public event Action? HoldCommitRequested;
     public event Action? HoldCancelRequested;
+    public event Action? TypingActivityDetected;
     public event Action<bool>? CapsLockHoldToggled;
     public event Action<ShortcutBinding>? CustomShortcutCaptured;
     public event Action? RecordingCancelled;
@@ -86,6 +90,7 @@ internal sealed class GlobalKeyboardHook : IDisposable
     {
         _capsHoldTimer.Stop();
         _capsController.Reset();
+        _isSingleKeyDown = false;
         _modifierHoldSessionActive = false;
         _modifierComboArmed = false;
         _otherKeyPressedDuringMods = false;
@@ -146,12 +151,10 @@ internal sealed class GlobalKeyboardHook : IDisposable
             return 1;
         }
 
+        bool handled = false;
         if (_binding.IsCapsLock)
         {
-            if (HandleSmartCapsLock(vk, isKeyDown, isKeyUp))
-            {
-                return 1;
-            }
+            handled = HandleSmartCapsLock(vk, isKeyDown, isKeyUp);
         }
         else if (_binding.IsModifierOnlyCombo)
         {
@@ -159,17 +162,22 @@ internal sealed class GlobalKeyboardHook : IDisposable
         }
         else if (_binding.IsModifierCombo)
         {
-            if (HandleModifierPlusKeyCombo(vk, isKeyDown, isKeyUp))
-            {
-                return 1;
-            }
+            handled = HandleModifierPlusKeyCombo(vk, isKeyDown, isKeyUp);
         }
         else
         {
-            if (HandleSingleNonCapsKey(vk, isKeyDown, isKeyUp))
-            {
-                return 1;
-            }
+            handled = HandleSingleNonCapsKey(vk, isKeyDown, isKeyUp);
+        }
+
+        if (handled)
+        {
+            return 1;
+        }
+
+        // End active quick-tap HUD session immediately when user begins typing another key
+        if (isKeyDown && !ShortcutBinding.IsModifierVirtualKey(vk) && ShouldNotifyTypingActivity?.Invoke() == true)
+        {
+            _dispatcher.BeginInvoke(() => TypingActivityDetected?.Invoke());
         }
 
         return NativeMethods.CallNextHookEx(_hookHandle, nCode, wParam, lParam);
@@ -188,22 +196,28 @@ internal sealed class GlobalKeyboardHook : IDisposable
 
         if (ShortcutBinding.IsModifierVirtualKey(vk))
         {
-            // Check if 2+ modifiers are held down simultaneously (e.g. Alt+Shift)
-            GetModifierStates(out bool ctrl, out bool alt, out bool shift, out bool win);
-            int modCount = (ctrl ? 1 : 0) + (alt ? 1 : 0) + (shift ? 1 : 0) + (win ? 1 : 0);
-            if (modCount >= 2)
-            {
-                // Allow user to either keep holding and press a main key, or stay at modifier-only
-                return false;
-            }
             return false;
         }
 
         GetModifierStates(out bool c, out bool a, out bool s, out bool w);
-        var captured = new ShortcutBinding(ShortcutPreset.Custom, vk, c, a, s, w);
+        var captured = NormalizeCapturedShortcut(vk, c, a, s, w);
         _isRecording = false;
         _dispatcher.BeginInvoke(() => CustomShortcutCaptured?.Invoke(captured));
         return true;
+    }
+
+    private static ShortcutBinding NormalizeCapturedShortcut(int vk, bool ctrl, bool alt, bool shift, bool win)
+    {
+        if (!ctrl && !alt && !shift && !win)
+        {
+            if (vk == ShortcutBinding.VkCapsLock) return ShortcutBinding.CapsLockPreset;
+            if (vk == ShortcutBinding.VkOem3) return ShortcutBinding.GraveAccentPreset;
+        }
+        if (ctrl && !alt && !shift && !win && vk == ShortcutBinding.VkSpace)
+        {
+            return ShortcutBinding.CtrlSpacePreset;
+        }
+        return new ShortcutBinding(ShortcutPreset.Custom, vk, ctrl, alt, shift, win);
     }
 
     private bool HandleSmartCapsLock(int vk, bool isKeyDown, bool isKeyUp)
@@ -213,7 +227,6 @@ internal sealed class GlobalKeyboardHook : IDisposable
             return false;
         }
 
-        // If user holds Shift/Ctrl/Alt + CapsLock, pass through cleanly
         GetModifierStates(out bool ctrl, out bool alt, out bool shift, out bool win);
         if ((ctrl || alt || shift || win) && !_capsController.IsKeyDown)
         {
@@ -262,26 +275,40 @@ internal sealed class GlobalKeyboardHook : IDisposable
         }
 
         GetModifierStates(out bool ctrl, out bool alt, out bool shift, out bool win);
-        // Allow Shift+` (~) and Ctrl/Alt/Win+` to type or trigger app hotkeys normally
         if (ctrl || alt || shift || win)
         {
+            if (_isSingleKeyDown && isKeyUp)
+            {
+                _isSingleKeyDown = false;
+                return true;
+            }
             return false;
         }
 
         if (isKeyDown)
         {
-            _dispatcher.BeginInvoke(() => ImmediateStepRequested?.Invoke());
+            // Ignore OS key-repeat events while held down
+            if (!_isSingleKeyDown)
+            {
+                _isSingleKeyDown = true;
+                _dispatcher.BeginInvoke(() => ImmediateStepRequested?.Invoke());
+            }
             return true;
         }
 
-        return isKeyUp;
+        if (isKeyUp)
+        {
+            _isSingleKeyDown = false;
+            return true;
+        }
+
+        return false;
     }
 
     private bool HandleModifierPlusKeyCombo(int vk, bool isKeyDown, bool isKeyUp)
     {
         if (_modifierHoldSessionActive && isKeyUp && ShortcutBinding.IsModifierVirtualKey(vk))
         {
-            // Check after slight state settle whether required modifiers are still held
             if (!AreRequiredModifiersDownAfterRelease(vk))
             {
                 _modifierHoldSessionActive = false;

@@ -13,6 +13,21 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
+        if (e.Args.Length >= 3 && string.Equals(e.Args[0], "--export-brand-assets", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                ScreenshotExporter.ExportBrandAssets(e.Args[1], e.Args[2]);
+                Environment.Exit(0);
+            }
+            catch (Exception ex)
+            {
+                System.IO.File.WriteAllText("brand-export-error.txt", ex.ToString());
+                Environment.Exit(1);
+            }
+            return;
+        }
+
         if (e.Args.Length >= 2 && string.Equals(e.Args[0], "--capture-screenshots", StringComparison.OrdinalIgnoreCase))
         {
             try

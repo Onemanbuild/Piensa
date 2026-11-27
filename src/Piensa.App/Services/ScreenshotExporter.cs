@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Piensa.App.UI;
+using Piensa.App.UI.Controls;
 using Piensa.Core.Models;
 using Piensa.Core.Services;
 using Color = System.Windows.Media.Color;
@@ -10,13 +11,79 @@ using Color = System.Windows.Media.Color;
 namespace Piensa.App.Services;
 
 /// <summary>
-/// Off-screen screenshot renderer invoked via `--capture-screenshots &lt;dir&gt;` for visual QA and README assets.
+/// Off-screen screenshot and vector brand asset renderer invoked via `--capture-screenshots` / `--export-brand-assets`.
 /// </summary>
 internal static class ScreenshotExporter
 {
+    public static void ExportBrandAssets(string icoPath, string logoPngPath)
+    {
+        var sizes = new[] { 16, 24, 32, 48, 256 };
+        var frames = new List<byte[]>(sizes.Length);
+
+        foreach (int sz in sizes)
+        {
+            frames.Add(RenderLogoPngBytes(sz));
+        }
+
+        string? icoDir = Path.GetDirectoryName(icoPath);
+        if (!string.IsNullOrWhiteSpace(icoDir)) Directory.CreateDirectory(icoDir);
+        using (var fs = File.Create(icoPath))
+        using (var bw = new BinaryWriter(fs))
+        {
+            bw.Write((ushort)0);
+            bw.Write((ushort)1);
+            bw.Write((ushort)sizes.Length);
+            int offset = 6 + 16 * sizes.Length;
+            for (int i = 0; i < sizes.Length; i++)
+            {
+                int sz = sizes[i];
+                byte[] bytes = frames[i];
+                bw.Write((byte)(sz & 0xFF)); // 256 -> 0 per ICO spec
+                bw.Write((byte)(sz & 0xFF));
+                bw.Write((byte)0);
+                bw.Write((byte)0);
+                bw.Write((ushort)1);
+                bw.Write((ushort)32);
+                bw.Write((uint)bytes.Length);
+                bw.Write((uint)offset);
+                offset += bytes.Length;
+            }
+            foreach (byte[] bytes in frames)
+            {
+                bw.Write(bytes);
+            }
+        }
+
+        string? pngDir = Path.GetDirectoryName(logoPngPath);
+        if (!string.IsNullOrWhiteSpace(pngDir)) Directory.CreateDirectory(pngDir);
+        File.WriteAllBytes(logoPngPath, RenderLogoPngBytes(512));
+    }
+
+    private static byte[] RenderLogoPngBytes(int pixelSize)
+    {
+        var logo = new PiensaLogoMark
+        {
+            Width = pixelSize,
+            Height = pixelSize
+        };
+        logo.Measure(new System.Windows.Size(pixelSize, pixelSize));
+        logo.Arrange(new Rect(0, 0, pixelSize, pixelSize));
+        logo.UpdateLayout();
+
+        var rtb = new RenderTargetBitmap(pixelSize, pixelSize, 96.0, 96.0, PixelFormats.Pbgra32);
+        rtb.Render(logo);
+
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(rtb));
+        using var ms = new MemoryStream();
+        encoder.Save(ms);
+        return ms.ToArray();
+    }
+
     public static void CaptureAll(string outputDir)
     {
         Directory.CreateDirectory(outputDir);
+        File.WriteAllBytes(Path.Combine(outputDir, "piensa-logo.png"), RenderLogoPngBytes(512));
 
         var layouts = new List<KeyboardLayoutInfo>
         {
@@ -87,7 +154,7 @@ internal static class ScreenshotExporter
         win.UpdateThemeVisuals(isDark);
         win.BindState(settings, layouts, new HashSet<string>(), isPaused: false, hasHotkeyConflict: false);
         win.SetPreviewHighlight(1);
-        win.SwitchTab(showAbout);
+        win.SwitchTab(showAbout, animate: false);
         win.Show();
         win.UpdateLayout();
         SaveVisualToPng((FrameworkElement)win.Content, filePath, win.Background);

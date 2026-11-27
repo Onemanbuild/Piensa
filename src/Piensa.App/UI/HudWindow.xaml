@@ -14,10 +14,20 @@
         SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Ideal"
         TextOptions.TextRenderingMode="ClearType">
-    <Grid x:Name="RootContainer" Margin="28" RenderTransformOrigin="0.5,0.5">
+    <Grid x:Name="RootContainer" Margin="18" RenderTransformOrigin="0.5,0.5">
         <Grid.RenderTransform>
-            <ScaleTransform x:Name="HudScale" ScaleX="1" ScaleY="1"/>
+            <TransformGroup>
+                <ScaleTransform x:Name="HudScale" ScaleX="1" ScaleY="1"/>
+                <TranslateTransform x:Name="HudTranslate" Y="0"/>
+            </TransformGroup>
         </Grid.RenderTransform>
+
+        <!-- Crisp macOS outer hairline keyline (Zero software DropShadowEffect stutter) -->
+        <Border x:Name="HudOuterRim"
+                Margin="-1"
+                CornerRadius="21"
+                BorderBrush="#22000000"
+                BorderThickness="1"/>
 
         <Border x:Name="HudPill"
                 Background="{DynamicResource HudBackgroundBrush}"
@@ -25,145 +35,183 @@
                 BorderThickness="1.2"
                 CornerRadius="20"
                 Padding="10,9">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="32"
-                                  ShadowDepth="8"
-                                  Direction="270"
-                                  Opacity="0.48"
-                                  Color="{DynamicResource HudShadowColor}"/>
-            </Border.Effect>
-
             <Grid>
                 <!-- Apple-Style Vertical Input Switcher (Default) -->
-                <ItemsControl x:Name="VerticalLayoutsList" MinWidth="248" Visibility="Visible">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Orientation="Vertical"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border x:Name="RowBorder"
-                                    Height="46"
-                                    Margin="0,2"
-                                    Padding="10,0,14,0"
-                                    CornerRadius="12"
-                                    Background="Transparent">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
+                <Grid x:Name="VerticalModeHost" MinWidth="252" Visibility="Visible">
+                    <!-- Sliding Selection Pill -->
+                    <Border x:Name="VerticalActivePill"
+                            Height="46"
+                            Margin="0,2"
+                            VerticalAlignment="Top"
+                            CornerRadius="12"
+                            Background="{DynamicResource HudTileSelectedGradient}"
+                            RenderTransformOrigin="0.5,0.5">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="VerticalActivePillTransform" Y="0"/>
+                        </Border.RenderTransform>
+                    </Border>
 
-                                    <Border x:Name="RowBadgeBorder"
-                                            Grid.Column="0"
-                                            Width="38"
-                                            Height="28"
-                                            CornerRadius="8"
-                                            Background="{DynamicResource HudTileBackgroundBrush}">
-                                        <TextBlock x:Name="RowBadgeText"
-                                                   Text="{Binding BadgeCode}"
-                                                   FontFamily="{StaticResource PiensaFontFamily}"
-                                                   FontSize="12.5"
-                                                   FontWeight="Bold"
-                                                   HorizontalAlignment="Center"
-                                                   VerticalAlignment="Center"
-                                                   Foreground="{DynamicResource AccentBrush}"/>
-                                    </Border>
+                    <ItemsControl x:Name="VerticalLayoutsList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Vertical"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Height="46"
+                                        Margin="0,2"
+                                        Padding="10,0,14,0"
+                                        CornerRadius="12"
+                                        Background="Transparent">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
 
-                                    <TextBlock x:Name="RowNativeText"
-                                               Grid.Column="1"
-                                               Text="{Binding NativeName}"
-                                               FontFamily="{StaticResource PiensaFontFamily}"
-                                               FontSize="14.5"
-                                               FontWeight="SemiBold"
-                                               Margin="12,0,12,0"
-                                               VerticalAlignment="Center"
-                                               Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                        <Border x:Name="RowBadgeBorder"
+                                                Grid.Column="0"
+                                                Width="38"
+                                                Height="28"
+                                                CornerRadius="8"
+                                                Background="{DynamicResource HudTileBackgroundBrush}">
+                                            <TextBlock x:Name="RowBadgeText"
+                                                       Text="{Binding BadgeCode}"
+                                                       FontFamily="{StaticResource PiensaFontFamily}"
+                                                       FontSize="12.5"
+                                                       FontWeight="Bold"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{DynamicResource AccentBrush}"/>
+                                        </Border>
 
-                                    <Path x:Name="RowCheckMark"
-                                          Grid.Column="2"
-                                          Data="M 1,5.5 L 4.5,9 L 11,1.5"
-                                          Stroke="#FFFFFF"
-                                          StrokeThickness="1.9"
-                                          StrokeStartLineCap="Round"
-                                          StrokeEndLineCap="Round"
-                                          StrokeLineJoin="Round"
-                                          Width="12"
-                                          Height="11"
-                                          VerticalAlignment="Center"
-                                          Visibility="Collapsed"/>
-                                </Grid>
-                            </Border>
-                            <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                    <Setter TargetName="RowBorder" Property="Background" Value="{DynamicResource HudTileSelectedGradient}"/>
-                                    <Setter TargetName="RowBadgeBorder" Property="Background" Value="#2EFFFFFF"/>
-                                    <Setter TargetName="RowBadgeText" Property="Foreground" Value="#FFFFFF"/>
-                                    <Setter TargetName="RowNativeText" Property="Foreground" Value="#FFFFFF"/>
-                                    <Setter TargetName="RowCheckMark" Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </DataTemplate.Triggers>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
-
-                <!-- Compact Horizontal Strip Mode -->
-                <ItemsControl x:Name="HorizontalLayoutsList" Visibility="Collapsed">
-                    <ItemsControl.ItemsPanel>
-                        <ItemsPanelTemplate>
-                            <StackPanel Orientation="Horizontal"/>
-                        </ItemsPanelTemplate>
-                    </ItemsControl.ItemsPanel>
-                    <ItemsControl.ItemTemplate>
-                        <DataTemplate>
-                            <Border x:Name="TileBorder"
-                                    MinWidth="92"
-                                    Height="74"
-                                    Margin="4,0"
-                                    Padding="14,9,14,8"
-                                    CornerRadius="15"
-                                    Background="{DynamicResource HudTileBackgroundBrush}">
-                                <Grid>
-                                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,2">
-                                        <TextBlock x:Name="BadgeText"
-                                                   Text="{Binding BadgeCode}"
-                                                   FontFamily="{StaticResource PiensaFontFamily}"
-                                                   FontSize="20.5"
-                                                   FontWeight="Bold"
-                                                   HorizontalAlignment="Center"
-                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
-                                        <TextBlock x:Name="NativeText"
+                                        <TextBlock x:Name="RowNativeText"
+                                                   Grid.Column="1"
                                                    Text="{Binding NativeName}"
                                                    FontFamily="{StaticResource PiensaFontFamily}"
-                                                   FontSize="12.5"
-                                                   FontWeight="Medium"
-                                                   Margin="0,2,0,0"
-                                                   HorizontalAlignment="Center"
-                                                   Foreground="{DynamicResource SecondaryTextBrush}"/>
-                                    </StackPanel>
-                                    <Border x:Name="ActiveBar"
-                                            Width="20"
-                                            Height="3"
-                                            CornerRadius="1.5"
-                                            Background="#B8FFFFFF"
-                                            VerticalAlignment="Bottom"
-                                            HorizontalAlignment="Center"
-                                            Visibility="Collapsed"/>
-                                </Grid>
-                            </Border>
-                            <DataTemplate.Triggers>
-                                <DataTrigger Binding="{Binding IsSelected}" Value="True">
-                                    <Setter TargetName="TileBorder" Property="Background" Value="{DynamicResource HudTileSelectedGradient}"/>
-                                    <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource HudTileSelectedTextBrush}"/>
-                                    <Setter TargetName="NativeText" Property="Foreground" Value="{DynamicResource HudTileSelectedSubtextBrush}"/>
-                                    <Setter TargetName="ActiveBar" Property="Visibility" Value="Visible"/>
-                                </DataTrigger>
-                            </DataTemplate.Triggers>
-                        </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                </ItemsControl>
+                                                   FontSize="14.5"
+                                                   FontWeight="SemiBold"
+                                                   Margin="12,0,12,0"
+                                                   VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource PrimaryTextBrush}"/>
+
+                                        <Path x:Name="RowCheckMark"
+                                              Grid.Column="2"
+                                              Data="M 1,5.5 L 4.5,9 L 11,1.5"
+                                              Stroke="#FFFFFF"
+                                              StrokeThickness="1.9"
+                                              StrokeStartLineCap="Round"
+                                              StrokeEndLineCap="Round"
+                                              StrokeLineJoin="Round"
+                                              Width="12"
+                                              Height="11"
+                                              VerticalAlignment="Center"
+                                              Visibility="Collapsed"/>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                        <Setter TargetName="RowBadgeBorder" Property="Background" Value="#2EFFFFFF"/>
+                                        <Setter TargetName="RowBadgeText" Property="Foreground" Value="#FFFFFF"/>
+                                        <Setter TargetName="RowNativeText" Property="Foreground" Value="#FFFFFF"/>
+                                        <Setter TargetName="RowCheckMark" Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+
+                <!-- Compact Horizontal Strip Mode -->
+                <Grid x:Name="HorizontalModeHost" Visibility="Collapsed">
+                    <!-- Inactive Tile Backplates (Wait below sliding pill) -->
+                    <ItemsControl x:Name="HorizontalBackplatesList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="92"
+                                        Height="74"
+                                        Margin="4,0"
+                                        CornerRadius="15"
+                                        Background="{DynamicResource HudTileBackgroundBrush}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- Sliding Selection Pill -->
+                    <Border x:Name="HorizontalActivePill"
+                            Width="92"
+                            Height="74"
+                            Margin="4,0"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            CornerRadius="15"
+                            Background="{DynamicResource HudTileSelectedGradient}">
+                        <Border.RenderTransform>
+                            <TranslateTransform x:Name="HorizontalActivePillTransform" X="0"/>
+                        </Border.RenderTransform>
+                    </Border>
+
+                    <!-- Foreground Labels -->
+                    <ItemsControl x:Name="HorizontalLayoutsList">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Width="92"
+                                        Height="74"
+                                        Margin="4,0"
+                                        Padding="10,9,10,8"
+                                        CornerRadius="15"
+                                        Background="Transparent">
+                                    <Grid>
+                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,0,2">
+                                            <TextBlock x:Name="BadgeText"
+                                                       Text="{Binding BadgeCode}"
+                                                       FontFamily="{StaticResource PiensaFontFamily}"
+                                                       FontSize="20.5"
+                                                       FontWeight="Bold"
+                                                       HorizontalAlignment="Center"
+                                                       Foreground="{DynamicResource PrimaryTextBrush}"/>
+                                            <TextBlock x:Name="NativeText"
+                                                       Text="{Binding NativeName}"
+                                                       FontFamily="{StaticResource PiensaFontFamily}"
+                                                       FontSize="12.5"
+                                                       FontWeight="Medium"
+                                                       Margin="0,2,0,0"
+                                                       HorizontalAlignment="Center"
+                                                       Foreground="{DynamicResource SecondaryTextBrush}"/>
+                                        </StackPanel>
+                                        <Border x:Name="ActiveBar"
+                                                Width="20"
+                                                Height="3"
+                                                CornerRadius="1.5"
+                                                Background="#B8FFFFFF"
+                                                VerticalAlignment="Bottom"
+                                                HorizontalAlignment="Center"
+                                                Visibility="Collapsed"/>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                        <Setter TargetName="BadgeText" Property="Foreground" Value="{DynamicResource HudTileSelectedTextBrush}"/>
+                                        <Setter TargetName="NativeText" Property="Foreground" Value="{DynamicResource HudTileSelectedSubtextBrush}"/>
+                                        <Setter TargetName="ActiveBar" Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
 
                 <!-- Caps Lock Banner Mode -->
                 <StackPanel x:Name="BannerPanel"

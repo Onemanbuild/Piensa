@@ -6,58 +6,56 @@
     <Viewbox Stretch="Uniform">
         <Canvas Width="64" Height="64">
             <Canvas.Resources>
-                <LinearGradientBrush x:Key="LogoBgGrad" StartPoint="0.1,0.05" EndPoint="0.9,0.95">
-                    <GradientStop Color="#1E3A8A" Offset="0"/>
-                    <GradientStop Color="#2563EB" Offset="0.52"/>
-                    <GradientStop Color="#0EA5E9" Offset="1"/>
+                <LinearGradientBrush x:Key="LogoBaseGrad" StartPoint="0.1,0" EndPoint="0.9,1">
+                    <GradientStop Color="#0B1120" Offset="0"/>
+                    <GradientStop Color="#121F3D" Offset="0.55"/>
+                    <GradientStop Color="#0F294D" Offset="1"/>
                 </LinearGradientBrush>
+                <RadialGradientBrush x:Key="LogoGlowGrad" Center="0.76,0.28" GradientOrigin="0.76,0.28" RadiusX="0.62" RadiusY="0.62">
+                    <GradientStop Color="#5238BDF8" Offset="0"/>
+                    <GradientStop Color="#182563EB" Offset="0.55"/>
+                    <GradientStop Color="#000B1120" Offset="1"/>
+                </RadialGradientBrush>
                 <LinearGradientBrush x:Key="LogoRimGrad" StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="#66FFFFFF" Offset="0"/>
+                    <GradientStop Color="#5EFFFFFF" Offset="0"/>
                     <GradientStop Color="#14FFFFFF" Offset="1"/>
                 </LinearGradientBrush>
-                <LinearGradientBrush x:Key="BackTileGrad" StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#6EFFFFFF" Offset="0"/>
-                    <GradientStop Color="#38FFFFFF" Offset="1"/>
-                </LinearGradientBrush>
-                <LinearGradientBrush x:Key="FrontTileGrad" StartPoint="0,0" EndPoint="0,1">
+                <LinearGradientBrush x:Key="StemGrad" StartPoint="0,0" EndPoint="0,1">
                     <GradientStop Color="#FFFFFF" Offset="0"/>
-                    <GradientStop Color="#EFF6FF" Offset="1"/>
+                    <GradientStop Color="#DCE8FA" Offset="1"/>
                 </LinearGradientBrush>
-                <LinearGradientBrush x:Key="GlyphGrad" StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#1D4ED8" Offset="0"/>
-                    <GradientStop Color="#0284C7" Offset="1"/>
+                <LinearGradientBrush x:Key="BowlGrad" StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#60A5FA" Offset="0"/>
+                    <GradientStop Color="#38BDF8" Offset="0.45"/>
+                    <GradientStop Color="#2563EB" Offset="1"/>
+                </LinearGradientBrush>
+                <LinearGradientBrush x:Key="SwitchDotGrad" StartPoint="0,0" EndPoint="1,0">
+                    <GradientStop Color="#7DD3FC" Offset="0"/>
+                    <GradientStop Color="#38BDF8" Offset="1"/>
                 </LinearGradientBrush>
             </Canvas.Resources>
 
-            <!-- Squircle Base -->
+            <!-- Deep Midnight Squircle Base -->
             <Rectangle Width="60" Height="60" Canvas.Left="2" Canvas.Top="2" RadiusX="16" RadiusY="16"
-                       Fill="{StaticResource LogoBgGrad}"
+                       Fill="{StaticResource LogoBaseGrad}"/>
+            <Rectangle Width="60" Height="60" Canvas.Left="2" Canvas.Top="2" RadiusX="16" RadiusY="16"
+                       Fill="{StaticResource LogoGlowGrad}"
                        Stroke="{StaticResource LogoRimGrad}"
-                       StrokeThickness="1.4"/>
+                       StrokeThickness="1.35"/>
 
-            <!-- Back Frosted Language Tile (Next Layout) -->
-            <Rectangle Width="27" Height="27" Canvas.Left="26" Canvas.Top="11" RadiusX="8" RadiusY="8"
-                       Fill="{StaticResource BackTileGrad}"
-                       Stroke="#80FFFFFF"
-                       StrokeThickness="1"/>
-            <Rectangle Width="11" Height="2.6" Canvas.Left="34" Canvas.Top="17" RadiusX="1.3" RadiusY="1.3" Fill="#E0FFFFFF"/>
-            <Rectangle Width="7" Height="2.2" Canvas.Left="36" Canvas.Top="22" RadiusX="1.1" RadiusY="1.1" Fill="#88FFFFFF"/>
+            <!-- Left Sculptural Stem of 'P' (Crisp Ice-White Pillar) -->
+            <Rectangle Width="9.5" Height="36" Canvas.Left="16.5" Canvas.Top="14"
+                       RadiusX="4.5" RadiusY="4.5"
+                       Fill="{StaticResource StemGrad}"/>
 
-            <!-- Front Active Keycap Tile -->
-            <Border Width="31" Height="31" Canvas.Left="11" Canvas.Top="21" CornerRadius="9.5"
-                    Background="{StaticResource FrontTileGrad}">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="8" ShadowDepth="2" Direction="270" Opacity="0.28" Color="#091534"/>
-                </Border.Effect>
-            </Border>
+            <!-- Interlocking Switch-Ribbon Bowl of 'P' (Separated by 2.5px Switch Slit + Bevel Cut) -->
+            <Path Fill="{StaticResource BowlGrad}"
+                  Data="M 28.5,14 L 36.5,14 A 12.5,12.5 0 1 1 36.5,39 L 28.5,39 L 31.2,31 L 36.5,31 A 4.5,4.5 0 1 0 36.5,22 L 28.5,22 Z"/>
 
-            <!-- Geometric Piensa Monogram 'P' inside Front Tile -->
-            <Path Canvas.Left="11" Canvas.Top="20"
-                  Fill="{StaticResource GlyphGrad}"
-                  Data="M 10,8 L 17.5,8 C 21.2,8 23.5,10.2 23.5,13.5 C 23.5,16.8 21.2,19 17.5,19 L 13.6,19 L 13.6,23.2 L 10,23.2 Z M 13.6,11.2 L 13.6,15.8 L 17.2,15.8 C 19.1,15.8 20.0,14.9 20.0,13.5 C 20.0,12.1 19.1,11.2 17.2,11.2 Z"/>
-
-            <!-- Signature HUD Active Pill Indicator centered inside Front Tile -->
-            <Border Width="13" Height="3.2" Canvas.Left="20" Canvas.Top="46" CornerRadius="1.6" Background="#38BDF8"/>
+            <!-- Subtle Signature Switch Pill balancing lower-right space -->
+            <Rectangle Width="12" Height="4.2" Canvas.Left="32" Canvas.Top="45.5"
+                       RadiusX="2.1" RadiusY="2.1"
+                       Fill="{StaticResource SwitchDotGrad}"/>
         </Canvas>
     </Viewbox>
 </UserControl>
