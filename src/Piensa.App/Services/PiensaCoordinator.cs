@@ -25,6 +25,7 @@ internal sealed class PiensaCoordinator : IDisposable
     private readonly SmartCapsLockController _capsController;
     private readonly GlobalKeyboardHook _hook;
     private readonly HudWindow _hudWindow;
+    private readonly CaretPillWindow _caretPillWindow;
     private readonly SettingsWindow _settingsWindow;
     private readonly TrayIconController _tray;
 
@@ -44,6 +45,7 @@ internal sealed class PiensaCoordinator : IDisposable
         _capsController = new SmartCapsLockController(_settings.CapsLockHoldMs);
         _hook = new GlobalKeyboardHook(_dispatcher, _capsController);
         _hudWindow = new HudWindow();
+        _caretPillWindow = new CaretPillWindow();
         _settingsWindow = new SettingsWindow(_localization);
         _tray = new TrayIconController(_localization);
 
@@ -57,6 +59,7 @@ internal sealed class PiensaCoordinator : IDisposable
 
         SyncLayoutsFromWindows(force: true);
         _hudWindow.Prewarm(_engine.EnabledLayouts, _settings.HudLayout);
+        _caretPillWindow.Prewarm();
 
         _hook.ShouldNotifyTypingActivity = () => _engine.IsSessionActive && !_engine.IsHoldSessionActive;
         _hook.UpdateBinding(_settings.Shortcut, _settings.CapsLockHoldMs);
@@ -169,6 +172,12 @@ internal sealed class PiensaCoordinator : IDisposable
             _layoutProvider.SetMonitoring(enabled && !_isPaused);
             SaveAndRefresh();
         };
+        _settingsWindow.ShowCaretIndicatorChanged += enabled =>
+        {
+            _settings.ShowCaretIndicator = enabled;
+            if (!enabled) _caretPillWindow.HideAnimated(fast: true);
+            SaveAndRefresh();
+        };
     }
 
     private void OnImmediateStepRequested()
@@ -189,6 +198,7 @@ internal sealed class PiensaCoordinator : IDisposable
         }
 
         _hudWindow.ShowSnapshot(action.Snapshot, _settings.GetHudDurationMs(), keepOpenForHold: false, _settings.HudLayout);
+        ShowCaretPillIfEnabled(action.TargetLayout);
         _tray.UpdateState(_isPaused, action.TargetLayout.BadgeCode);
     }
 
@@ -201,6 +211,7 @@ internal sealed class PiensaCoordinator : IDisposable
 
         _engine.EndSession();
         _hudWindow.HideAnimated(fast: true);
+        _caretPillWindow.HideAnimated(fast: true);
     }
 
     private void OnHoldStepRequested()
@@ -223,6 +234,7 @@ internal sealed class PiensaCoordinator : IDisposable
         {
             _layoutProvider.SuppressObservationsFor(target.Id);
             TsfProfileSwitcher.SwitchForegroundLayout(target.Hkl);
+            ShowCaretPillIfEnabled(target);
             _tray.UpdateState(_isPaused, target.BadgeCode);
         }
         _hudWindow.HideAnimated();
@@ -256,6 +268,7 @@ internal sealed class PiensaCoordinator : IDisposable
         if (hud is not null && hud.OrderedLayouts.Count > 0)
         {
             _hudWindow.ShowSnapshot(hud, _settings.GetHudDurationMs(), keepOpenForHold: false, _settings.HudLayout);
+            ShowCaretPillIfEnabled(hud.OrderedLayouts[0]);
             _tray.UpdateState(_isPaused, hud.OrderedLayouts[0].BadgeCode);
         }
     }
@@ -268,6 +281,17 @@ internal sealed class PiensaCoordinator : IDisposable
         var snapshot = _engine.CreatePreviewSnapshot(_previewIndex);
         _settingsWindow.SetPreviewHighlight(_previewIndex);
         _hudWindow.ShowSnapshot(snapshot, _settings.GetHudDurationMs(), keepOpenForHold: false, _settings.HudLayout);
+        if (_engine.EnabledLayouts.Count > 0)
+        {
+            ShowCaretPillIfEnabled(_engine.EnabledLayouts[_previewIndex % _engine.EnabledLayouts.Count]);
+        }
+    }
+
+    private void ShowCaretPillIfEnabled(KeyboardLayoutInfo layout)
+    {
+        if (!_settings.ShowCaretIndicator) return;
+        var anchor = CaretPositionResolver.Resolve();
+        _caretPillWindow.ShowBadge(layout, anchor, _settings.GetHudDurationMs());
     }
 
     private void SetPaused(bool paused)
@@ -425,6 +449,7 @@ internal sealed class PiensaCoordinator : IDisposable
         _themeService.Dispose();
         _tray.Dispose();
         _settingsWindow.ForceClose();
+        _caretPillWindow.Close();
         _hudWindow.Close();
     }
 }

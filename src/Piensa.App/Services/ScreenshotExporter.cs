@@ -83,7 +83,6 @@ internal static class ScreenshotExporter
     public static void CaptureAll(string outputDir)
     {
         Directory.CreateDirectory(outputDir);
-        File.WriteAllBytes(Path.Combine(outputDir, "piensa-logo.png"), RenderLogoPngBytes(512));
 
         var layouts = new List<KeyboardLayoutInfo>
         {
@@ -96,10 +95,11 @@ internal static class ScreenshotExporter
         var hudSnapshot = new HudSnapshot(layouts, HighlightIndex: 1, IsVisible: true);
         var defaultCobalt = Color.FromRgb(0x25, 0x63, 0xEB);
 
-        // Dark HUD (Vertical Mac Default + Horizontal), 3 Settings Tabs & About
+        // Dark HUD (Vertical Mac Default + Horizontal), Caret Pill, 3 Settings Tabs & About
         PiensaCoordinator.ApplyThemeAndAccent(isDark: true, AccentPreset.Cobalt, defaultCobalt);
         RenderHud(hudSnapshot, HudLayout.Vertical, Path.Combine(outputDir, "hud-dark.png"));
         RenderHud(hudSnapshot, HudLayout.Horizontal, Path.Combine(outputDir, "hud-horizontal-dark.png"));
+        RenderCaretPill(layouts[1], Path.Combine(outputDir, "caret-pill-dark.png"));
         RenderSettings(layouts, UiLanguage.En, isDark: true, AccentPreset.Cobalt, HudLayout.Vertical, SettingsTab.Hud, Path.Combine(outputDir, "settings-dark.png"));
         RenderSettings(layouts, UiLanguage.Lo, isDark: true, AccentPreset.Cobalt, HudLayout.Vertical, SettingsTab.Hud, Path.Combine(outputDir, "settings-lao-dark.png"));
         RenderSettings(layouts, UiLanguage.En, isDark: true, AccentPreset.Cobalt, HudLayout.Vertical, SettingsTab.Languages, Path.Combine(outputDir, "settings-languages-dark.png"));
@@ -109,6 +109,20 @@ internal static class ScreenshotExporter
         PiensaCoordinator.ApplyThemeAndAccent(isDark: false, AccentPreset.Cobalt, defaultCobalt);
         RenderHud(hudSnapshot, HudLayout.Vertical, Path.Combine(outputDir, "hud-light.png"));
         RenderSettings(layouts, UiLanguage.Th, isDark: false, AccentPreset.Cobalt, HudLayout.Vertical, SettingsTab.Hud, Path.Combine(outputDir, "settings-thai-light.png"));
+    }
+
+    private static void RenderCaretPill(KeyboardLayoutInfo layout, string filePath)
+    {
+        var pill = new CaretPillWindow
+        {
+            Left = -10000,
+            Top = -10000
+        };
+        pill.PrepareForScreenshotCapture(layout);
+        pill.Show();
+        pill.UpdateLayout();
+        SaveVisualToPng(pill.PillRoot, filePath);
+        pill.Close();
     }
 
     private static void RenderHud(HudSnapshot snapshot, HudLayout layout, string filePath)

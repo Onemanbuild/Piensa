@@ -721,13 +721,22 @@
                                 <CheckBox x:Name="StartWithWindowsToggle" Grid.Column="1" Style="{StaticResource FluentToggleStyle}" Click="OnStartWithWindowsClick"/>
                             </Grid>
 
-                            <Grid>
+                            <Grid Margin="0,0,0,11">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <TextBlock x:Name="ShowExternalSwitchText" Text="Show on Win+Space" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
                                 <CheckBox x:Name="ShowExternalSwitchToggle" Grid.Column="1" Style="{StaticResource FluentToggleStyle}" Click="OnShowExternalSwitchClick"/>
+                            </Grid>
+
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock x:Name="ShowCaretIndicatorText" Text="Show floating caret pill" FontSize="13" Foreground="{DynamicResource PrimaryTextBrush}" VerticalAlignment="Center"/>
+                                <CheckBox x:Name="ShowCaretIndicatorToggle" Grid.Column="1" Style="{StaticResource FluentToggleStyle}" Click="OnShowCaretIndicatorClick"/>
                             </Grid>
                         </StackPanel>
                     </Border>

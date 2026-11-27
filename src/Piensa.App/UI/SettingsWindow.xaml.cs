@@ -88,6 +88,7 @@ public partial class SettingsWindow : Window
     public event Action<bool>? SwitchingEnabledChanged;
     public event Action<bool>? StartWithWindowsChanged;
     public event Action<bool>? ShowOnExternalSwitchChanged;
+    public event Action<bool>? ShowCaretIndicatorChanged;
 
     public SettingsWindow(LocalizationService localization)
     {
@@ -266,6 +267,7 @@ public partial class SettingsWindow : Window
         SwitchingActiveToggle.IsChecked = !isPaused;
         StartWithWindowsToggle.IsChecked = settings.StartWithWindows;
         ShowExternalSwitchToggle.IsChecked = settings.ShowOnExternalSwitch;
+        ShowCaretIndicatorToggle.IsChecked = settings.ShowCaretIndicator;
     }
 
     public void SetPreviewHighlight(int index, bool animate = true)
@@ -345,6 +347,7 @@ public partial class SettingsWindow : Window
         SwitchingActiveText.Text = _localization.Get("SwitchingActiveLabel");
         StartWithWindowsText.Text = _localization.Get("StartWithWindows");
         ShowExternalSwitchText.Text = _localization.Get("ShowOnExternalSwitch");
+        ShowCaretIndicatorText.Text = _localization.Get("ShowCaretIndicator");
 
         FooterCreditText.Text = _localization.Get("FooterCredit");
 
@@ -505,6 +508,9 @@ public partial class SettingsWindow : Window
 
     private void OnShowExternalSwitchClick(object sender, RoutedEventArgs e) =>
         ShowOnExternalSwitchChanged?.Invoke(ShowExternalSwitchToggle.IsChecked == true);
+
+    private void OnShowCaretIndicatorClick(object sender, RoutedEventArgs e) =>
+        ShowCaretIndicatorChanged?.Invoke(ShowCaretIndicatorToggle.IsChecked == true);
 
     private void OnOpenGitHubClick(object sender, RoutedEventArgs e) => OpenExternalUrl(RepoUrl);
     private void OnOpenReleasesClick(object sender, RoutedEventArgs e) => OpenExternalUrl(ReleasesUrl);

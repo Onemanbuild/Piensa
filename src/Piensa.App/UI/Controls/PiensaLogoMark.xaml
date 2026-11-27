@@ -3,59 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              UseLayoutRounding="True"
              SnapsToDevicePixels="True">
-    <Viewbox Stretch="Uniform">
-        <Canvas Width="64" Height="64">
-            <Canvas.Resources>
-                <LinearGradientBrush x:Key="LogoBaseGrad" StartPoint="0.1,0" EndPoint="0.9,1">
-                    <GradientStop Color="#0B1120" Offset="0"/>
-                    <GradientStop Color="#121F3D" Offset="0.55"/>
-                    <GradientStop Color="#0F294D" Offset="1"/>
-                </LinearGradientBrush>
-                <RadialGradientBrush x:Key="LogoGlowGrad" Center="0.76,0.28" GradientOrigin="0.76,0.28" RadiusX="0.62" RadiusY="0.62">
-                    <GradientStop Color="#5238BDF8" Offset="0"/>
-                    <GradientStop Color="#182563EB" Offset="0.55"/>
-                    <GradientStop Color="#000B1120" Offset="1"/>
-                </RadialGradientBrush>
-                <LinearGradientBrush x:Key="LogoRimGrad" StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="#5EFFFFFF" Offset="0"/>
-                    <GradientStop Color="#14FFFFFF" Offset="1"/>
-                </LinearGradientBrush>
-                <LinearGradientBrush x:Key="StemGrad" StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="#FFFFFF" Offset="0"/>
-                    <GradientStop Color="#DCE8FA" Offset="1"/>
-                </LinearGradientBrush>
-                <LinearGradientBrush x:Key="BowlGrad" StartPoint="0,0" EndPoint="1,1">
-                    <GradientStop Color="#60A5FA" Offset="0"/>
-                    <GradientStop Color="#38BDF8" Offset="0.45"/>
-                    <GradientStop Color="#2563EB" Offset="1"/>
-                </LinearGradientBrush>
-                <LinearGradientBrush x:Key="SwitchDotGrad" StartPoint="0,0" EndPoint="1,0">
-                    <GradientStop Color="#7DD3FC" Offset="0"/>
-                    <GradientStop Color="#38BDF8" Offset="1"/>
-                </LinearGradientBrush>
-            </Canvas.Resources>
-
-            <!-- Deep Midnight Squircle Base -->
-            <Rectangle Width="60" Height="60" Canvas.Left="2" Canvas.Top="2" RadiusX="16" RadiusY="16"
-                       Fill="{StaticResource LogoBaseGrad}"/>
-            <Rectangle Width="60" Height="60" Canvas.Left="2" Canvas.Top="2" RadiusX="16" RadiusY="16"
-                       Fill="{StaticResource LogoGlowGrad}"
-                       Stroke="{StaticResource LogoRimGrad}"
-                       StrokeThickness="1.35"/>
-
-            <!-- Left Sculptural Stem of 'P' (Crisp Ice-White Pillar) -->
-            <Rectangle Width="9.5" Height="36" Canvas.Left="16.5" Canvas.Top="14"
-                       RadiusX="4.5" RadiusY="4.5"
-                       Fill="{StaticResource StemGrad}"/>
-
-            <!-- Interlocking Switch-Ribbon Bowl of 'P' (Separated by 2.5px Switch Slit + Bevel Cut) -->
-            <Path Fill="{StaticResource BowlGrad}"
-                  Data="M 28.5,14 L 36.5,14 A 12.5,12.5 0 1 1 36.5,39 L 28.5,39 L 31.2,31 L 36.5,31 A 4.5,4.5 0 1 0 36.5,22 L 28.5,22 Z"/>
-
-            <!-- Subtle Signature Switch Pill balancing lower-right space -->
-            <Rectangle Width="12" Height="4.2" Canvas.Left="32" Canvas.Top="45.5"
-                       RadiusX="2.1" RadiusY="2.1"
-                       Fill="{StaticResource SwitchDotGrad}"/>
-        </Canvas>
-    </Viewbox>
+    <Image Source="pack://application:,,,/Assets/piensa-logo.png"
+           RenderOptions.BitmapScalingMode="HighQuality"
+           Stretch="Uniform"/>
 </UserControl>

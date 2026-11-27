@@ -21,6 +21,7 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(HudLayout.Vertical, settings.HudLayout);
         Assert.Equal(900, settings.GetHudDurationMs());
         Assert.True(settings.ShowOnExternalSwitch);
+        Assert.True(settings.ShowCaretIndicator);
     }
 
     [Fact]
@@ -53,6 +54,7 @@ public sealed class SettingsStoreTests : IDisposable
             UiLanguage = UiLanguage.Lo,
             StartWithWindows = true,
             ShowOnExternalSwitch = false,
+            ShowCaretIndicator = false,
             CapsLockHoldMs = 400
         };
 
@@ -68,6 +70,7 @@ public sealed class SettingsStoreTests : IDisposable
         Assert.Equal(UiLanguage.Lo, loaded.UiLanguage);
         Assert.True(loaded.StartWithWindows);
         Assert.False(loaded.ShowOnExternalSwitch);
+        Assert.False(loaded.ShowCaretIndicator);
         Assert.Equal(400, loaded.CapsLockHoldMs);
     }
 

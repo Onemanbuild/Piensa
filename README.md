@@ -10,24 +10,28 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/hud-dark.png" alt="Piensa Vertical Apple-Style HUD (Dark)" width="340"/>
+  <img src="docs/screenshots/hud-dark.png" alt="Piensa Vertical Apple-Style HUD (Dark)" width="320"/>
   &nbsp;&nbsp;&nbsp;
-  <img src="docs/screenshots/hud-light.png" alt="Piensa Vertical Apple-Style HUD (Light)" width="340"/>
+  <img src="docs/screenshots/hud-light.png" alt="Piensa Vertical Apple-Style HUD (Light)" width="320"/>
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/hud-horizontal-dark.png" alt="Piensa Horizontal Strip Mode (Dark)" width="520"/>
+  <img src="docs/screenshots/hud-horizontal-dark.png" alt="Piensa Horizontal Strip Mode (Dark)" width="500"/>
+  &nbsp;&nbsp;
+  <img src="docs/screenshots/caret-pill-dark.png" alt="Piensa Caret-Following Pill" height="36"/>
 </p>
 
 ---
 
 ## Why Piensa?
 
-On Windows 11, switching keyboard languages either happens silently with zero visual feedback (`Alt+Shift` / `` ` ``) or pops up in a narrow strip docked to the far right edge (`Win+Space`). Piensa puts a crisp, centered, macOS-inspired switcher right where your eyes already are — without ever stealing focus from your browser, editor, chat app, or game.
+On Windows 11, switching keyboard languages either happens silently with zero visual feedback (`Alt+Shift` / `` ` ``) or pops up in a narrow strip docked to the far right edge (`Win+Space`). Piensa puts a crisp, centered, macOS-inspired switcher right where your eyes already are — plus a sleek floating pill right next to your typing caret — without ever stealing focus.
 
 ## Features
 
-- **Centered Windows 11 HUD:** Non-activating (`WS_EX_NOACTIVATE`), DPI-aware monitor centering, luminous glass rim, Light & Dark mode synced automatically with Windows 11, and 5 customizable Accent themes (Cobalt, Indigo, Emerald, Rose, Windows System).
+- **Centered Windows 11 HUD:** Non-activating (`WS_EX_NOACTIVATE`), 120fps sliding selection pill, Vertical (Apple-style) or Horizontal layouts, Light & Dark mode synced with Windows 11, and 5 Accent themes.
+- **Floating Caret Pill (macOS Sonoma Style):** Tiny glowing language capsule (`LA · ລາວ`, `TH · ไทย`, `EN`) floats right beside your text cursor across Win32 apps, Chromium/VS Code, and Windows 11 Notepad (toggleable in Languages tab).
+- **Administrator & Silent Logon Startup:** Requests Administrator privileges (`requireAdministrator`) so switching works seamlessly even inside elevated apps like Task Manager and Admin Terminal, with Task Scheduler integration (`HighestAvailable`) for UAC-free startup at logon.
 - **Bundled Studio Typography:** Ships with **Plus Jakarta Sans**, **IBM Plex Sans Thai**, and **Noto Sans Lao** (Regular–Bold) embedded inside the binary so Lao (`ລາວ`) and Thai (`ไทย`) look modern, crisp, and geometric on every Windows PC.
 - **Dual-Mode MRU Switching:**
   - **Quick Tap:** Instantly toggles between your 2 most recently used languages.
@@ -55,10 +59,8 @@ On Windows 11, switching keyboard languages either happens silently with zero vi
 ## Download & Run
 
 1. Download **`Piensa.exe`** from the [Releases](../../releases) page (standalone single-file build — zero runtime dependencies required).
-2. Double-click `Piensa.exe` — it opens Settings once so you can test the **Live HUD** and pick your shortcut, then runs quietly in your system tray.
-3. Optional: enable **Start with Windows** inside Settings.
-
-> **Note on Elevated (Admin) Windows:** Piensa runs in standard user mode without UAC elevation prompts. Due to Windows UIPI security boundaries, elevated apps such as Task Manager or Administrator Terminal receive `Win+Space` directly from Windows rather than user-mode keyboard hooks.
+2. Double-click `Piensa.exe` and accept the Windows Administrator prompt — Piensa opens its fixed-frame studio window so you can test the **Live HUD**, **Floating Caret Pill**, and pick your shortcut, then runs quietly in your system tray.
+3. Optional: enable **Start with Windows** in the `Languages` tab to register a silent elevated Task Scheduler logon task (zero UAC prompt on boot).
 
 ---
 

@@ -52,6 +52,7 @@ public sealed class AppSettings
     public UiLanguage UiLanguage { get; set; } = UiLanguage.En;
     public bool StartWithWindows { get; set; }
     public bool ShowOnExternalSwitch { get; set; } = true;
+    public bool ShowCaretIndicator { get; set; } = true;
     public int CapsLockHoldMs { get; set; } = 350;
 
     public int GetHudDurationMs() => HudSpeed switch
@@ -82,6 +83,7 @@ public sealed class AppSettings
             UiLanguage = uiLang,
             StartWithWindows = false,
             ShowOnExternalSwitch = true,
+            ShowCaretIndicator = true,
             CapsLockHoldMs = 350
         };
     }
